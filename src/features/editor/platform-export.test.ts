@@ -51,7 +51,7 @@ describe("platform-specific export regression", () => {
     vi.clearAllMocks();
     await renderPlatformExport({ platform: "x", title: "Mira", messages: [message], format: "png", scale: 2, quality: 0.9 });
     expect(context.fillText).toHaveBeenCalledWith(expect.stringContaining("@mira"), 90, 222);
-    expect(context.stroke).toHaveBeenCalled();
+    expect(context.fillRect).toHaveBeenCalledWith(60, expect.any(Number), 960, 1);
   });
 
   it("uses platform-specific shapes and accents for chat exports", async () => {
