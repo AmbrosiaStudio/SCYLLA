@@ -41,7 +41,7 @@ function Empty({loading, label="conversation"}:{loading:boolean;label?:string}) 
 
 function IMessageRenderer({title,messages,loading,actions}:Props) {
   return <div className="imessage-device">
-    <header className="imessage-header"><div className="imessage-avatar">{title.slice(0,1).toUpperCase()}</div><strong>{title}</strong><small>iMessage · Fictional conversation</small></header>
+    <header className="imessage-header"><span className="imessage-back">‹ <small>Messages</small></span><div className="imessage-contact"><div className="imessage-avatar">{title.slice(0,1).toUpperCase()}</div><strong>{title}</strong><small>Contact info</small></div><span className="imessage-facetime"><Video size={19}/></span></header>
     <div className="imessage-thread">
       {messages.length > 0 && <div className="imessage-date">{dateLabel(messages[0].createdAt)}</div>}
       {loading && <Empty loading label="messages"/>}
