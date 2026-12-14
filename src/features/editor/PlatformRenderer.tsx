@@ -64,7 +64,7 @@ function XRenderer({title,messages,loading,actions}:Props) {
       <span className="x-dm-back" aria-hidden="true">‹</span>
       <div className="x-dm-avatar">{title.slice(0,1).toUpperCase()}</div>
       <div className="x-dm-contact"><strong>{title}</strong><small>@{handle}</small></div>
-      <button type="button" className="x-dm-icon" aria-label="Conversation information"><Info size={19}/></button>
+      <span className="x-dm-icon" aria-hidden="true"><Info size={19}/></span>
     </header>
     <div className="x-dm-thread">
       <div className="x-dm-disclosure">SCYLLA · FICTIONAL DIRECT MESSAGE</div>
@@ -80,7 +80,7 @@ function XRenderer({title,messages,loading,actions}:Props) {
         </div>
       </article>)}
     </div>
-    <footer className="x-dm-compose"><button type="button" aria-label="Add attachment"><Paperclip size={17}/></button><span>Start a message</span><button type="button" aria-label="Add photo or video"><Camera size={17}/></button><button type="button" aria-label="Add GIF">GIF</button><button type="button" aria-label="Add emoji">☺</button><button type="button" aria-label="Send message"><Send size={17}/></button></footer>
+    <footer className="x-dm-compose"><span className="x-dm-tool" aria-hidden="true"><Paperclip size={17}/></span><span className="x-dm-input-placeholder">Start a message</span><span className="x-dm-tool" aria-hidden="true"><Camera size={17}/></span><span className="x-dm-tool x-dm-gif" aria-hidden="true">GIF</span><span className="x-dm-tool" aria-hidden="true">☺</span><span className="x-dm-tool" aria-hidden="true"><Send size={17}/></span></footer>
     <div className="x-compose-note">Messages are fictional and are not sent to X.</div>
   </div>;
 }
