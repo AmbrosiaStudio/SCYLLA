@@ -174,17 +174,26 @@ function NotificationRenderer({title,messages,loading,actions}:Props) {
 }
 
 export default function PlatformRenderer(props:Props) {
-  switch(props.platform) {
-    case "imessage": return <IMessageRenderer {...props}/>;
-    case "x": return <XRenderer {...props}/>;
-    case "whatsapp": return <WhatsAppRenderer {...props}/>;
-    case "telegram": return <TelegramRenderer {...props}/>;
-    case "instagram": return <InstagramRenderer {...props}/>;
-    case "messenger": return <MessengerRenderer {...props}/>;
-    case "snapchat": return <SnapchatRenderer {...props}/>;
-    case "tinder": return <TinderRenderer {...props}/>;
-    case "instagram_story": return <StoryRenderer {...props}/>;
-    case "notification": return <NotificationRenderer {...props}/>;
-    default: return <IMessageRenderer {...props}/>;
+  const os = props.platform.endsWith("_android") ? "android" : "ios";
+  const platform = props.platform.replace(/_(ios|android)$/, "");
+  const normalized = { ...props, platform };
+  let renderer;
+  switch(platform) {
+    case "imessage": renderer = <IMessageRenderer {...normalized}/>; break;
+    case "x": renderer = <XRenderer {...normalized}/>; break;
+    case "whatsapp": renderer = <WhatsAppRenderer {...normalized}/>; break;
+    case "telegram": renderer = <TelegramRenderer {...normalized}/>; break;
+    case "instagram": renderer = <InstagramRenderer {...normalized}/>; break;
+    case "messenger": renderer = <MessengerRenderer {...normalized}/>; break;
+    case "snapchat": renderer = <SnapchatRenderer {...normalized}/>; break;
+    case "tinder": renderer = <TinderRenderer {...normalized}/>; break;
+    case "instagram_story": renderer = <StoryRenderer {...normalized}/>; break;
+    case "notification": renderer = <NotificationRenderer {...normalized}/>; break;
+    default: renderer = <IMessageRenderer {...normalized}/>;
   }
+  return <div className="platform-os-preview" data-platform={platform} data-os={os}>
+    <div className="platform-system-status"><span>9:41</span><span>{os === "ios" ? "●●●  Wi-Fi  ▰" : "▴  Wi-Fi  ▰"}</span></div>
+    {renderer}
+    <div className="platform-system-navigation"><span/></div>
+  </div>;
 }
