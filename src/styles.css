@@ -468,3 +468,8 @@
 @media(max-width:700px) and (max-height:700px){
   .platform-os-preview{height:clamp(230px,calc(100dvh - 350px),390px);min-height:230px}
 }
+
+.message-actions{opacity:.48}
+.message-actions:hover,.message-actions:focus-within{opacity:1}
+.message-actions button{min-width:26px;min-height:26px}
+@media(min-width:701px) and (max-width:760px){.editor-left-panel{display:none}}
