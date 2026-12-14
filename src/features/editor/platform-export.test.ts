@@ -50,9 +50,16 @@ describe("platform-specific export regression", () => {
   it("uses an X DM conversation layout instead of public post cards", async () => {
     vi.clearAllMocks();
     await renderPlatformExport({ platform: "x", title: "Mira", messages: [message], format: "png", scale: 2, quality: 0.9 });
-    expect(context.fillText).toHaveBeenCalledWith("Direct Messages · Fictional conversation", 92, 112);
+    expect(context.fillText).toHaveBeenCalledWith("@mira · Direct Messages", 128, 112);
     expect(context.fillText).toHaveBeenCalledWith(message.body, expect.any(Number), expect.any(Number));
     expect(context.roundRect).toHaveBeenCalled();
+  });
+
+  it.each(["ios", "android"] as const)("renders %s system chrome in the export", async os => {
+    vi.clearAllMocks();
+    await renderPlatformExport({ platform: "telegram", os, title: "Mira", messages: [message], format: "png", scale: 2, quality: 0.9 });
+    expect(context.fillText).toHaveBeenCalledWith("9:41", 32, 24);
+    expect(context.fillText).toHaveBeenCalledWith(os === "ios" ? "●●●  Wi-Fi  ▰" : "▴  Wi-Fi  ▰", 1050, 24);
   });
 
   it("uses platform-specific shapes and accents for chat exports", async () => {
