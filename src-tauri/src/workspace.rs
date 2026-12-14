@@ -161,8 +161,7 @@ pub fn update_conversation_platform(
     conversation_id: String,
     platform: String,
 ) -> Result<(), String> {
-    let allowed = ["imessage", "x", "x_ios", "x_android", "whatsapp", "whatsapp_ios", "whatsapp_android", "telegram", "telegram_ios", "telegram_android", "instagram", "instagram_ios", "instagram_android", "messenger", "messenger_ios", "messenger_android", "snapchat", "snapchat_ios", "snapchat_android", "tinder", "instagram_story", "notification"];
-    if !allowed.contains(&platform.as_str()) {
+    if !SUPPORTED_PLATFORMS.contains(&platform.as_str()) {
         return Err("Unsupported conversation platform.".into());
     }
     let now = chrono::Utc::now().to_rfc3339();
