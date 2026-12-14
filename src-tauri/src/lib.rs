@@ -45,6 +45,8 @@ pub fn run() {
             workspace::list_conversations,
             workspace::create_conversation,
             workspace::update_conversation_platform,
+            workspace::update_conversation_title,
+            workspace::delete_conversation,
             workspace::list_characters,
             workspace::create_character,
             workspace::update_message,
