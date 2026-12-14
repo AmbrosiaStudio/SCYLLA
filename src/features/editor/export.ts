@@ -124,7 +124,7 @@ export async function renderConversationImage(options:ExportOptions):Promise<Blo
     return encodeCanvas(canvas,options.format,options.quality);
   }
   if (["imessage","x","whatsapp","telegram","instagram","messenger","snapchat"].includes(options.platform)) {
-    return renderPlatformExport(options);
+    return renderPlatformExport({ ...options, loaded });
   }
   const imageHeight=(image:HTMLImageElement)=>Math.min(480,(contentWidth-30)*image.height/image.width);
   const lineHeight=37; let height=310;
