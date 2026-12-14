@@ -39,6 +39,7 @@ npm run tauri dev
 
 ## Quality checks
 ```bash
+npm run test
 npm run typecheck
 npm run build
 cargo test --manifest-path src-tauri/Cargo.toml

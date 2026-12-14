@@ -2,8 +2,8 @@
 
 **Target:** Windows x64  
 **Formats:** MSI and NSIS setup EXE  
-**Build:** GitHub Actions workflow run [49258078890](https://github.com/AmbrosiaStudio/SCYLLA/actions/runs/49258078890)  
-**Commit:** `a276fd9293963a517bbb97c4fe334601d42f9666`
+**Build:** [Latest successful CI run](https://github.com/AmbrosiaStudio/SCYLLA/actions/workflows/ci.yml)  
+**Source:** `main` branch; use the tested commit SHA shown in the linked workflow run.
 
 ## Included
 
