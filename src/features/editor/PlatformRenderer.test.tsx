@@ -83,6 +83,15 @@ describe("platform-specific renderers", () => {
     expect(screen.queryByText(/stored only in this project/)).toBeNull();
   });
 
+  it("keeps Persian and mixed-direction text aligned inside X DM bubbles", () => {
+    const persian = { ...baseMessage, body: "سلام Amir، پیام آزمایشی SCYLLA" };
+    const { container } = render(<PlatformRenderer platform="x_android" title="Mira" messages={[persian]} loading={false} actions={noopActions}/>);
+    const bubble = screen.getByText(persian.body);
+    expect(bubble.getAttribute("dir")).toBe("auto");
+    expect(bubble.closest(".x-dm-message-content")).not.toBeNull();
+    expect(container.querySelector(".x-dm-row")).not.toBeNull();
+  });
+
   it("renders sticker assets separately from ordinary images", () => {
     const message = {
       ...baseMessage,
