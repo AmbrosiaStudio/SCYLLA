@@ -106,7 +106,7 @@ export async function renderPlatformExport(options:PlatformExportOptions):Promis
   ctx.fillStyle=c.background; ctx.fillRect(0,0,width,height);
   header(ctx,options.title,options.platform,width,options.os??"ios");
   let y=190;
-  for(const [index,{message,wrapped}] of prepared.entries()) {
+  for(const {message,wrapped} of prepared) {
     const isOut=message.direction==="outgoing";
     const textHeight=wrapped.length*37;
     ctx.font="500 25px Segoe UI, Arial";
