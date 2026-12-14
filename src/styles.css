@@ -327,3 +327,8 @@
 .platform-os-preview[data-platform="messenger"][data-os="android"] .ms-compose{padding-left:12px;padding-right:12px}
 .platform-os-preview[data-platform="snapchat"][data-os="android"] .snap-row{border-radius:2px}
 .platform-os-preview[data-platform="snapchat"][data-os="ios"] .snap-row{border-radius:5px}
+
+.x-dm-compose .x-dm-tool{min-width:24px;width:24px;height:30px;flex:0 0 24px;display:grid;place-items:center;color:#1d9bf0;font-size:12px}
+.x-dm-compose .x-dm-input-placeholder{flex:1;min-width:0;border:1px solid #33383d;border-radius:22px;padding:9px 13px;color:#71767b;font-size:9px}
+.x-dm-compose .x-dm-gif{font-size:9px;font-weight:800;letter-spacing:-.4px}
+.x-dm-icon{display:grid;place-items:center}
