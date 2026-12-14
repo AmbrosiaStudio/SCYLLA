@@ -3,7 +3,7 @@ import type { FormEvent, KeyboardEvent } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import {
   ArrowLeft, ChevronDown, ImagePlus, MoreHorizontal, Paperclip, Send,
-  Smile, Plus, X, MessageSquare, Undo2, Redo2, Download, Camera, FileImage,
+  Smile, Plus, X, MessageSquare, Undo2, Redo2, Download, Camera,
   Smartphone, MessageSquareText, UserRound, Pencil, Trash2, Check, XCircle,
 } from "lucide-react";
 import PlatformRenderer from "./PlatformRenderer";
@@ -255,11 +255,13 @@ export default function Editor({ project, onBack }: Props) {
     try {
       await invoke("delete_conversation", { conversationId: current.id });
       const remaining = conversations.filter((item) => item.id !== current.id);
+      setEditingId(null);
+      setRevisionMessageId(null);
+      setPendingFiles([]);
+      setDraft("");
       if (remaining.length > 0) {
         setConversations(remaining);
         setActiveConversation(remaining[0]);
-        setEditingId(null);
-        setRevisionMessageId(null);
         await Promise.all([loadMessages(remaining[0].id), loadMedia(remaining[0].id), loadHistoryStatus(remaining[0].id)]);
       } else {
         const replacement = await invoke<Conversation>("create_conversation", {
@@ -267,9 +269,7 @@ export default function Editor({ project, onBack }: Props) {
         });
         setConversations([replacement]);
         setActiveConversation(replacement);
-        setMessages([]);
-        setMediaByMessage({});
-        await loadHistoryStatus(replacement.id);
+        await Promise.all([loadMessages(replacement.id), loadMedia(replacement.id), loadHistoryStatus(replacement.id)]);
       }
       setRenamingConversation(false);
       setNotice("Conversation deleted. A clean workspace is ready.");
@@ -406,7 +406,7 @@ export default function Editor({ project, onBack }: Props) {
           <div className="panel-bottom-note">Projects and characters are stored locally. Platform previews are fictional recreations.</div>
         </aside>
         <main className="conversation-workspace">
-          <div className="conversation-toolbar"><div className="conversation-heading"><div className="conversation-avatar">{(activeConversation?.title ?? "C").slice(0, 1).toUpperCase()}</div>{renamingConversation ? <form className="rename-conversation-form" onSubmit={renameConversation}><input aria-label="Conversation name" autoFocus maxLength={120} value={renameDraft} onChange={(event) => setRenameDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Escape") setRenamingConversation(false); }}/><button type="submit" disabled={!renameDraft.trim() || saving} aria-label="Save conversation name"><Check size={14}/></button><button type="button" aria-label="Cancel rename" onClick={() => setRenamingConversation(false)}><XCircle size={14}/></button></form> : <div className="conversation-heading-copy"><strong>{activeConversation?.title ?? "Conversation"}</strong><small>{platformLabel} · fictional conversation</small></div>}<div className="conversation-management"><button className="icon-button" aria-label="Rename conversation" title="Rename conversation" disabled={!activeConversation || saving} onClick={() => { setRenameDraft(activeConversation?.title ?? ""); setRenamingConversation(true); }}><Pencil size={14}/></button><button className="icon-button danger" aria-label="Delete conversation" title="Delete conversation" disabled={!activeConversation || saving} onClick={() => void removeConversation()}><Trash2 size={14}/></button></div><span className="fiction-chip">MOCKUP</span></div><div className="toolbar-controls"><label className="device-target-select"><Smartphone size={13}/><span>DEVICE</span><div className="select-field"><select aria-label="Preview device target" value={platformSelectValue(activeConversation?.platform ?? "imessage")} disabled={!activeConversation || saving} onChange={(event) => void changePlatform(event.target.value)}>{platforms.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select><ChevronDown size={12}/></div></label><button className="icon-button" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!canUndo} onClick={undo}><Undo2 size={16}/></button><button className="icon-button" aria-label="Redo" title="Redo (Ctrl+Y)" disabled={!canRedo} onClick={redo}><Redo2 size={16}/></button><button className="export-button capture" aria-label="Capture screenshot as PNG" title="Capture full conversation · PNG" disabled={exporting || !activeConversation} onClick={() => void exportImage("png")}><Camera size={15}/><span>{exporting ? "Capturing…" : "Screenshot"}</span></button><button className="export-button" aria-label="Export PNG" title="Export high-resolution PNG" disabled={exporting || !activeConversation} onClick={() => void exportImage("png")}><FileImage size={14}/><span>PNG</span></button><button className="export-button secondary" aria-label="Export JPG" title="Export compressed JPG" disabled={exporting || !activeConversation} onClick={() => void exportImage("jpeg")}><Download size={14}/><span>JPG</span></button></div></div>
+          <div className="conversation-toolbar"><div className="conversation-heading"><div className="conversation-avatar">{(activeConversation?.title ?? "C").slice(0, 1).toUpperCase()}</div>{renamingConversation ? <form className="rename-conversation-form" onSubmit={renameConversation}><input aria-label="Conversation name" autoFocus maxLength={120} value={renameDraft} onChange={(event) => setRenameDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Escape") setRenamingConversation(false); }}/><button type="submit" disabled={!renameDraft.trim() || saving} aria-label="Save conversation name"><Check size={14}/></button><button type="button" aria-label="Cancel rename" onClick={() => setRenamingConversation(false)}><XCircle size={14}/></button></form> : <div className="conversation-heading-copy"><strong>{activeConversation?.title ?? "Conversation"}</strong><small>{platformLabel} · fictional conversation</small></div>}<div className="conversation-management"><button className="icon-button" aria-label="Rename conversation" title="Rename conversation" disabled={!activeConversation || saving} onClick={() => { setRenameDraft(activeConversation?.title ?? ""); setRenamingConversation(true); }}><Pencil size={14}/></button><button className="icon-button danger" aria-label="Delete conversation" title="Delete conversation" disabled={!activeConversation || saving} onClick={() => void removeConversation()}><Trash2 size={14}/></button></div><span className="fiction-chip">MOCKUP</span></div><div className="toolbar-controls"><label className="device-target-select"><Smartphone size={13}/><span>DEVICE</span><div className="select-field"><select aria-label="Preview device target" value={platformSelectValue(activeConversation?.platform ?? "imessage")} disabled={!activeConversation || saving} onChange={(event) => void changePlatform(event.target.value)}>{platforms.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select><ChevronDown size={12}/></div></label><button className="icon-button" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!canUndo} onClick={undo}><Undo2 size={16}/></button><button className="icon-button" aria-label="Redo" title="Redo (Ctrl+Y)" disabled={!canRedo} onClick={redo}><Redo2 size={16}/></button><button className="export-button capture" aria-label="Capture screenshot as PNG" title="Capture full conversation · high-resolution PNG" disabled={exporting || !activeConversation} onClick={() => void exportImage("png")}><Camera size={15}/><span>{exporting ? "Capturing…" : "Screenshot · PNG"}</span></button><button className="export-button secondary" aria-label="Export JPG" title="Export compressed JPG" disabled={exporting || !activeConversation} onClick={() => void exportImage("jpeg")}><Download size={14}/><span>JPG</span></button></div></div>
           <div className="conversation-canvas platform-canvas">
             <div className="canvas-caption">LIVE PREVIEW <span>·</span> FICTIONAL MOCKUP</div>
             <PlatformRenderer
