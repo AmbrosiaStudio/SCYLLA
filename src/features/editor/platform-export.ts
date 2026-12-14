@@ -1,0 +1,101 @@
+import type { RenderMessage } from "./PlatformRenderer";
+
+export type PlatformExportOptions = {
+  platform: string;
+  title: string;
+  messages: RenderMessage[];
+  format: "png" | "jpeg";
+  scale: number;
+  quality: number;
+};
+
+type Colors = { background: string; surface: string; ink: string; muted: string; outgoing: string; incoming: string };
+const colors: Record<string, Colors> = {
+  imessage: { background:"#f4f4f8",surface:"#fff",ink:"#171820",muted:"#858995",outgoing:"#1687f8",incoming:"#e7e7ec" },
+  whatsapp: { background:"#e7e1d7",surface:"#f9f5ed",ink:"#1d2823",muted:"#68756e",outgoing:"#d9fdd3",incoming:"#fff" },
+  telegram: { background:"#dceaf2",surface:"#fff",ink:"#1b2a35",muted:"#73818b",outgoing:"#e4ffc9",incoming:"#fff" },
+  messenger: { background:"#f2f3f5",surface:"#fff",ink:"#16181c",muted:"#777",outgoing:"#087cff",incoming:"#e4e6eb" },
+  snapchat: { background:"#fff",surface:"#f3f3f3",ink:"#111",muted:"#666",outgoing:"#eef8ff",incoming:"#f2f2f2" },
+  instagram: { background:"#fff",surface:"#fff",ink:"#161616",muted:"#777",outgoing:"#c13584",incoming:"#f1f1f1" },
+  x: { background:"#000",surface:"#000",ink:"#e7e9ea",muted:"#71767b",outgoing:"#1d9bf0",incoming:"#202327" },
+};
+
+function rounded(ctx:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,r:number,fill:string) {
+  ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.fillStyle=fill; ctx.fill();
+}
+function lines(ctx:CanvasRenderingContext2D,value:string,max:number):string[] {
+  const words=value.split(/\s+/); const result:string[]=[]; let current="";
+  for(const word of words) {
+    const next=current?current+" "+word:word;
+    if(current && ctx.measureText(next).width>max) { result.push(current); current=word; } else current=next;
+  }
+  if(current) result.push(current);
+  return result.length?result:[""];
+}
+function header(ctx:CanvasRenderingContext2D,title:string,platform:string,width:number) {
+  const c=colors[platform]; rounded(ctx,0,0,width,150,0,c.surface);
+  ctx.fillStyle=c.ink; ctx.font="700 34px Segoe UI, Arial"; ctx.fillText(title,92,76);
+  ctx.fillStyle=c.muted; ctx.font="20px Segoe UI, Arial";
+  ctx.fillText(platform==="x"?"Posts · Fictional account":"FICTIONAL CONVERSATION · SCYLLA",92,112);
+  rounded(ctx,38,44,38,38,19,platform==="snapchat"?"#ffdf00":c.outgoing);
+  ctx.fillStyle=platform==="snapchat"?"#111":"#fff"; ctx.font="700 19px Segoe UI, Arial"; ctx.textAlign="center"; ctx.fillText(title.slice(0,1).toUpperCase(),57,70); ctx.textAlign="left";
+}
+function footer(ctx:CanvasRenderingContext2D,y:number,width:number,ink:string) {
+  ctx.fillStyle=ink; ctx.font="16px Segoe UI, Arial"; ctx.textAlign="center";
+  ctx.fillText("SCYLLA · Fictional mockup · Not affiliated with or sent through this platform",width/2,y);
+  ctx.textAlign="left";
+}
+
+export async function renderPlatformExport(options:PlatformExportOptions):Promise<Blob> {
+  const width=1080, scale=Math.max(1,Math.min(3,options.scale)), c=colors[options.platform];
+  const canvas=document.createElement("canvas"), ctx=canvas.getContext("2d");
+  if(!ctx) throw new Error("Canvas is unavailable.");
+  const contentWidth=width-180;
+  ctx.font="500 25px Segoe UI, Arial";
+  const prepared=options.messages.map(message=>({message,wrapped:lines(ctx,message.body||"Attachment",contentWidth-64)}));
+  const cardHeights=prepared.map(({wrapped})=>Math.max(112,wrapped.length*37+72));
+  const height=Math.min(8000,Math.max(1120,220+cardHeights.reduce((sum,n)=>sum+n+24,0)+100));
+  if(220+cardHeights.reduce((sum,n)=>sum+n+24,0)+100>8000) throw new Error("This conversation is too long for one image. Export a smaller selection.");
+  canvas.width=width*scale; canvas.height=height*scale; ctx.scale(scale,scale);
+  ctx.fillStyle=c.background; ctx.fillRect(0,0,width,height);
+  header(ctx,options.title,options.platform,width);
+  let y=190;
+  for(const [index,{message,wrapped}] of prepared.entries()) {
+    const isOut=message.direction==="outgoing";
+    const textHeight=wrapped.length*37;
+    ctx.font="500 25px Segoe UI, Arial";
+    const maxText=Math.max(0,...wrapped.map(line=>ctx.measureText(line).width));
+    const bubbleWidth=Math.min(contentWidth,Math.max(260,maxText+64));
+    const x=isOut?width-90-bubbleWidth:90;
+    const h=Math.max(112,textHeight+72);
+    if(options.platform==="x") {
+      ctx.fillStyle=c.ink; ctx.font="700 22px Segoe UI, Arial"; ctx.fillText(message.author+"  ·  @"+message.author.toLowerCase().replace(/[^a-z0-9_]/g,""),90,y+32);
+      ctx.fillStyle=c.ink; ctx.font="500 27px Segoe UI, Arial";
+      wrapped.forEach((line,i)=>ctx.fillText(line,90,y+78+i*38));
+      ctx.fillStyle=c.muted; ctx.font="18px Segoe UI, Arial";
+      ctx.fillText("♡  "+(index*7+3)+"     ↻  "+(index+1)+"     ◯  Reply",90,y+h+2);
+      ctx.strokeStyle="#2f3336";ctx.beginPath();ctx.moveTo(60,y+h+25);ctx.lineTo(width-60,y+h+25);ctx.stroke();
+      y+=h+58;
+      continue;
+    }
+    if(options.platform==="instagram") {
+      rounded(ctx,x,y,bubbleWidth,h,28,isOut?"#b64c9a":c.incoming);
+      if(isOut) { const g=ctx.createLinearGradient(x,y,x+bubbleWidth,y+h);g.addColorStop(0,"#833ab4");g.addColorStop(1,"#e1306c");rounded(ctx,x,y,bubbleWidth,h,28,g as unknown as string); }
+    } else if(options.platform==="snapchat") {
+      rounded(ctx,x,y,bubbleWidth,h,options.platform==="snapchat"?9:22,isOut?"#eef8ff":"#f1f1f1");
+      ctx.fillStyle=isOut?"#00a8e8":"#ffcf00";ctx.fillRect(x,y,5,h);
+    } else rounded(ctx,x,y,bubbleWidth,h,options.platform==="imessage"?30:options.platform==="whatsapp"?16:22,isOut?c.outgoing:c.incoming);
+    ctx.fillStyle=options.platform==="imessage"&&isOut?"#fff":options.platform==="messenger"&&isOut?"#fff":c.ink;
+    ctx.font="700 18px Segoe UI, Arial";
+    if(options.platform==="telegram"||options.platform==="snapchat") ctx.fillText(message.author,x+25,y+28);
+    ctx.font="500 25px Segoe UI, Arial";
+    wrapped.forEach((line,i)=>ctx.fillText(line,x+25,y+(options.platform==="telegram"||options.platform==="snapchat"?62:49)+i*37));
+    ctx.fillStyle=options.platform==="imessage"&&isOut?"#e8f4ff":c.muted;
+    ctx.font="15px Segoe UI, Arial";ctx.textAlign="right";
+    ctx.fillText(new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}),x+bubbleWidth-18,y+h-12);
+    ctx.textAlign="left";
+    y+=h+20;
+  }
+  footer(ctx,height-28,width,c.muted);
+  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Could not encode image.")),options.format==="png"?"image/png":"image/jpeg",options.quality));
+}
