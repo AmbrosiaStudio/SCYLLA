@@ -309,3 +309,21 @@
 .device-target-select option{background:#202229;color:#eee}
 .device-target-select select:disabled{opacity:.5}
 @media(max-width:700px){.device-target-select{gap:3px;padding:0 4px}.device-target-select>span{display:none}.device-target-select select{max-width:104px;font-size:8px}.toolbar-controls{gap:3px}}
+
+/* Native conversation metadata and OS-specific finishing details. */
+.imessage-date{align-self:center;margin:3px 0 7px;padding:5px 10px;border-radius:12px;background:#e8e8ed;color:#777984;font-size:8px;font-weight:600}
+.imessage-delivery{font-size:7px;color:#8b8d95;margin-top:-1px}
+.platform-os-preview[data-os="android"] .imessage-date{border-radius:8px}
+.wa-date,.tg-day{font-weight:600;letter-spacing:.1px}
+.snap-status{font-size:7px;color:#777;align-self:flex-end}
+.platform-os-preview[data-os="android"] .snap-status{font-weight:600}
+.platform-os-preview[data-os="ios"] .snap-status{color:#8a8a8a}
+.platform-os-preview[data-platform="whatsapp"][data-os="ios"] .wa-encryption{border-radius:9px}
+.platform-os-preview[data-platform="whatsapp"][data-os="android"] .wa-encryption{border-radius:5px}
+.platform-os-preview[data-platform="telegram"][data-os="ios"] .tg-row{border-radius:15px}
+.platform-os-preview[data-platform="telegram"][data-os="android"] .tg-row{border-radius:9px}
+.platform-os-preview[data-platform="instagram"][data-os="ios"] .ig-compose{border-radius:24px;margin:6px 10px 8px}
+.platform-os-preview[data-platform="instagram"][data-os="android"] .ig-compose{border-radius:7px}
+.platform-os-preview[data-platform="messenger"][data-os="android"] .ms-compose{padding-left:12px;padding-right:12px}
+.platform-os-preview[data-platform="snapchat"][data-os="android"] .snap-row{border-radius:2px}
+.platform-os-preview[data-platform="snapchat"][data-os="ios"] .snap-row{border-radius:5px}
