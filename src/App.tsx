@@ -5,7 +5,7 @@ import {
   LayoutGrid, MessageCircle, MoreHorizontal, Plus, Search, Settings2,
   Smartphone, Sparkles, Users, X, LoaderCircle, AlertCircle, ArrowUpRight,
 } from "lucide-react";
-import Editor from "./features/editor/Editor";
+import ProjectStudio from "./features/editor/ProjectStudio";
 
 type Project = { id: string; name: string; platform: string; createdAt: string; updatedAt: string };
 
@@ -64,7 +64,7 @@ function App() {
   }
 
   if (activeProject) {
-    return <Editor project={activeProject} onBack={() => { setActiveProject(null); void loadProjects(); }} />;
+    return <ProjectStudio project={activeProject} onBack={() => { setActiveProject(null); void loadProjects(); }} />;
   }
 
   return (
