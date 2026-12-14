@@ -156,6 +156,75 @@ pub fn create_conversation(
 }
 
 #[tauri::command]
+pub fn update_conversation_title(
+    state: tauri::State<'_, AppState>,
+    conversation_id: String,
+    title: String,
+) -> Result<Conversation, String> {
+    let title = title.trim();
+    if title.is_empty() || title.chars().count() > 120 {
+        return Err("Conversation title must contain between 1 and 120 characters.".into());
+    }
+    let now = chrono::Utc::now().to_rfc3339();
+    let connection = state.database.lock().map_err(|_| "Database lock poisoned".to_string())?;
+    let changed = connection.execute(
+        "UPDATE conversations SET title = ?1, updated_at = ?2 WHERE id = ?3",
+        params![title, now, conversation_id],
+    ).map_err(|error| error.to_string())?;
+    if changed == 0 { return Err("Conversation does not exist.".into()); }
+    connection.query_row(
+        "SELECT id, project_id, title, platform, created_at, updated_at FROM conversations WHERE id = ?1",
+        [&conversation_id],
+        |row| Ok(Conversation {
+            id: row.get(0)?, project_id: row.get(1)?, title: row.get(2)?, platform: row.get(3)?,
+            created_at: row.get(4)?, updated_at: row.get(5)?,
+        }),
+    ).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn delete_conversation(
+    state: tauri::State<'_, AppState>,
+    conversation_id: String,
+) -> Result<(), String> {
+    let mut connection = state.database.lock().map_err(|_| "Database lock poisoned".to_string())?;
+    let transaction = connection.transaction().map_err(|error| error.to_string())?;
+    let storage_names = {
+        let mut statement = transaction.prepare(
+            "SELECT storage_name FROM media_assets WHERE conversation_id = ?1"
+        ).map_err(|error| error.to_string())?;
+        let rows = statement.query_map([&conversation_id], |row| row.get::<_, String>(0))
+            .map_err(|error| error.to_string())?;
+        rows.collect::<Result<Vec<_>, _>>().map_err(|error| error.to_string())?
+    };
+    let exists: bool = transaction.query_row(
+        "SELECT EXISTS(SELECT 1 FROM conversations WHERE id = ?1)",
+        [&conversation_id], |row| row.get(0)
+    ).map_err(|error| error.to_string())?;
+    if !exists { return Err("Conversation does not exist.".into()); }
+
+    transaction.execute(
+        "DELETE FROM message_revisions WHERE message_id IN
+         (SELECT id FROM messages WHERE conversation_id = ?1)",
+        [&conversation_id],
+    ).map_err(|error| error.to_string())?;
+    transaction.execute("DELETE FROM media_assets WHERE conversation_id = ?1", [&conversation_id])
+        .map_err(|error| error.to_string())?;
+    transaction.execute("DELETE FROM messages WHERE conversation_id = ?1", [&conversation_id])
+        .map_err(|error| error.to_string())?;
+    transaction.execute("DELETE FROM conversations WHERE id = ?1", [&conversation_id])
+        .map_err(|error| error.to_string())?;
+    transaction.commit().map_err(|error| error.to_string())?;
+
+    for storage_name in storage_names {
+        if !storage_name.contains('/') && !storage_name.contains('\\') && !storage_name.contains("..") {
+            let _ = std::fs::remove_file(state.media_dir.join(storage_name));
+        }
+    }
+    Ok(())
+}
+
+#[tauri::command]
 pub fn update_conversation_platform(
     state: tauri::State<'_, AppState>,
     conversation_id: String,
