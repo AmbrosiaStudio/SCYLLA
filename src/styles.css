@@ -332,3 +332,15 @@
 .x-dm-compose .x-dm-input-placeholder{flex:1;min-width:0;border:1px solid #33383d;border-radius:22px;padding:9px 13px;color:#71767b;font-size:9px}
 .x-dm-compose .x-dm-gif{font-size:9px;font-weight:800;letter-spacing:-.4px}
 .x-dm-icon{display:grid;place-items:center}
+
+.imessage-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 13px 10px;min-height:68px}
+.imessage-back{min-width:65px;color:#1687f8;font-size:26px;white-space:nowrap}
+.imessage-back small{font-size:9px;vertical-align:middle}
+.imessage-contact{display:grid;justify-items:center;gap:3px;flex:1}
+.imessage-contact .imessage-avatar{width:34px;height:34px}
+.imessage-contact strong{font-size:10px;color:#171820}
+.imessage-contact small{font-size:7px;color:#1687f8}
+.imessage-facetime{width:34px;height:34px;display:grid;place-items:center;color:#1687f8}
+.platform-os-preview[data-os="android"] .imessage-header{min-height:62px}
+.platform-os-preview[data-os="ios"] .imessage-header{min-height:70px}
+.wa-meta svg{color:#86969f}
