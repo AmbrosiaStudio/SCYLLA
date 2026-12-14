@@ -3,7 +3,7 @@ import type { FormEvent, KeyboardEvent } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import {
   ArrowLeft, ChevronDown, ImagePlus, MoreHorizontal, Paperclip, Send,
-  Smile, Users, Plus, Pencil, Trash2, Check, X, MessageSquare,
+  Smile, Plus, Pencil, Trash2, Check, X, MessageSquare,
 } from "lucide-react";
 
 type Project = { id: string; name: string; platform: string; createdAt: string; updatedAt: string };
