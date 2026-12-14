@@ -32,7 +32,6 @@ function Empty({loading, label="conversation"}:{loading:boolean;label?:string}) 
 
 function IMessageRenderer({title,messages,loading,actions}:Props) {
   return <div className="imessage-device">
-    <div className="imessage-status"><span>9:41</span><span>●●● ▰</span></div>
     <header className="imessage-header"><div className="imessage-avatar">{title.slice(0,1).toUpperCase()}</div><strong>{title}</strong><small>iMessage · Fictional conversation</small></header>
     <div className="imessage-thread">
       {loading && <Empty loading label="messages"/>}
@@ -43,7 +42,7 @@ function IMessageRenderer({title,messages,loading,actions}:Props) {
         <MessageActions message={message} actions={actions}/>
       </article>)}
     </div>
-    <footer className="imessage-compose"><span>＋</span><span>iMessage</span><b>↑</b></footer><div className="device-home"/>
+    <footer className="imessage-compose"><span>＋</span><span>iMessage</span><b>↑</b></footer>
   </div>;
 }
 
@@ -193,7 +192,7 @@ export default function PlatformRenderer(props:Props) {
   }
   return <div className="platform-os-preview" data-platform={platform} data-os={os}>
     <div className="platform-system-status"><span>9:41</span><span>{os === "ios" ? "●●●  Wi-Fi  ▰" : "▴  Wi-Fi  ▰"}</span></div>
-    {renderer}
+    <div className="platform-os-app">{renderer}</div>
     <div className="platform-system-navigation"><span/></div>
   </div>;
 }
