@@ -24,6 +24,19 @@ describe("platform visual system regression", () => {
     expect(stylesheet).toContain("max-height:none");
   });
 
+  it("provides distinct iOS and Android system chrome", () => {
+    expect(stylesheet).toContain(".platform-system-status");
+    expect(stylesheet).toContain(".platform-system-navigation");
+    expect(stylesheet).toContain('.platform-os-preview[data-os="ios"]');
+    expect(stylesheet).toContain('.platform-os-preview[data-os="android"]');
+    expect(stylesheet).toContain('.platform-os-preview[data-platform="whatsapp"][data-os="ios"]');
+    expect(stylesheet).toContain('.platform-os-preview[data-platform="whatsapp"][data-os="android"]');
+    expect(stylesheet).toContain('.platform-os-preview[data-platform="telegram"][data-os="ios"]');
+    expect(stylesheet).toContain('.platform-os-preview[data-platform="telegram"][data-os="android"]');
+    expect(stylesheet).toContain('.platform-os-preview[data-platform="snapchat"][data-os="ios"]');
+    expect(stylesheet).toContain('.platform-os-preview[data-platform="snapchat"][data-os="android"]');
+  });
+
   it("keeps keyboard and touch message actions visible", () => {
     expect(stylesheet).toContain(".message-actions{opacity:1}");
     expect(stylesheet).toContain(".message-actions button:focus-visible");
