@@ -105,26 +105,29 @@ function renderNotificationExport(ctx:CanvasRenderingContext2D,options:ExportOpt
 
 export async function renderConversationImage(options:ExportOptions):Promise<Blob> {
   const scale=Math.max(1,Math.min(3,options.scale)); const width=1080; const padding=76; const contentWidth=width-padding*2;
-  const theme=palette[options.platform]??palette.imessage;
+  const platform=options.platform.replace(/_(ios|android)$/,"");
+  const os=options.platform.endsWith("_android")?"android":"ios";
+  const normalizedOptions={...options,platform};
+  const theme=palette[platform]??palette.imessage;
   const loaded=new Map<string,HTMLImageElement>();
   const media=options.messages.flatMap(message=>(message.media??[]).filter(item=>item.mimeType.startsWith("image/")).map(item=>({id:item.id,url:item.url})));
   await Promise.all(media.map(async item=>{try{loaded.set(item.id,await loadImage(item.url));}catch{/* unavailable attachments are represented by a placeholder */}}));
   const canvas=document.createElement("canvas"); const ctx=canvas.getContext("2d"); if(!ctx) throw new Error("Canvas is unavailable.");
-  if(options.platform==="instagram_story") {
+  if(platform==="instagram_story") {
     canvas.width=width*scale;canvas.height=1920*scale;ctx.scale(scale,scale);
-    renderStoryExport(ctx,options,loaded,width,1920);
+    renderStoryExport(ctx,normalizedOptions,loaded,width,1920);
     return encodeCanvas(canvas,options.format,options.quality);
   }
-  if(options.platform==="notification") {
+  if(platform==="notification") {
     ctx.font="24px Segoe UI, Arial";
     const height=Math.max(1200,430+options.messages.reduce((total,message)=>total+Math.max(150,112+wrap(ctx,message.body||"Attachment",750).length*38)+18,0));
     if(height>8000) throw new Error("Too many notifications for one image. Export a smaller selection.");
     canvas.width=width*scale;canvas.height=height*scale;ctx.scale(scale,scale);
-    renderNotificationExport(ctx,options,width,height);
+    renderNotificationExport(ctx,normalizedOptions,width,height);
     return encodeCanvas(canvas,options.format,options.quality);
   }
-  if (["imessage","x","whatsapp","telegram","instagram","messenger","snapchat"].includes(options.platform)) {
-    return renderPlatformExport({ ...options, loaded });
+  if (["imessage","x","whatsapp","telegram","instagram","messenger","snapchat"].includes(platform)) {
+    return renderPlatformExport({ ...normalizedOptions, os, loaded });
   }
   const imageHeight=(image:HTMLImageElement)=>Math.min(480,(contentWidth-30)*image.height/image.width);
   const lineHeight=37; let height=310;
@@ -139,7 +142,7 @@ export async function renderConversationImage(options:ExportOptions):Promise<Blo
   canvas.width=width*scale; canvas.height=height*scale; ctx.scale(scale,scale);
   ctx.fillStyle=theme.bg; ctx.fillRect(0,0,width,height);
   rounded(ctx,padding,42,contentWidth,112,28,theme.surface);
-  ctx.fillStyle=theme.text; ctx.font="700 34px Segoe UI, Arial"; ctx.fillText(options.platform==="x"?"X · Posts":options.title,padding+32,104);
+  ctx.fillStyle=theme.text; ctx.font="700 34px Segoe UI, Arial"; ctx.fillText(platform==="x"?"X · Direct Messages":options.title,padding+32,104);
   ctx.fillStyle=theme.muted; ctx.font="20px Segoe UI, Arial"; ctx.fillText(options.title+" · FICTIONAL MOCKUP",padding+32,137);
   let y=194;
   for(const message of options.messages) {
