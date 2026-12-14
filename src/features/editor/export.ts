@@ -25,6 +25,83 @@ function wrap(ctx: CanvasRenderingContext2D, text:string, max:number) {
 function loadImage(url:string):Promise<HTMLImageElement> {
   return new Promise((resolve,reject)=>{ const image=new Image(); image.onload=()=>resolve(image); image.onerror=()=>reject(new Error("Could not load an attached image.")); image.src=url; });
 }
+
+function encodeCanvas(canvas: HTMLCanvasElement, format: "png" | "jpeg", quality: number): Promise<Blob> {
+  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Could not encode image.")),format==="png"?"image/png":"image/jpeg",quality));
+}
+function drawCover(ctx: CanvasRenderingContext2D, image: HTMLImageElement, x:number,y:number,w:number,h:number) {
+  const scale=Math.max(w/image.width,h/image.height);
+  const sourceWidth=w/scale, sourceHeight=h/scale;
+  const sx=(image.width-sourceWidth)/2, sy=(image.height-sourceHeight)/2;
+  ctx.drawImage(image,sx,sy,sourceWidth,sourceHeight,x,y,w,h);
+}
+function renderStoryExport(ctx:CanvasRenderingContext2D,options:ExportOptions,loaded:Map<string,HTMLImageElement>,width:number,height:number) {
+  const gradient=ctx.createLinearGradient(0,0,width,height);
+  gradient.addColorStop(0,"#29233b"); gradient.addColorStop(.55,"#15131d"); gradient.addColorStop(1,"#08090d");
+  ctx.fillStyle=gradient; ctx.fillRect(0,0,width,height);
+  rounded(ctx,68,34,width-136,9,6,"#ffffff55");
+  rounded(ctx,68,34,(width-136)*.68,9,6,"#fff");
+  const latest=options.messages[options.messages.length-1];
+  ctx.fillStyle="#fff"; ctx.font="700 30px Segoe UI, Arial";
+  ctx.fillText(options.title,88,112);
+  ctx.fillStyle="#d8d2e3"; ctx.font="20px Segoe UI, Arial";
+  ctx.fillText("FICTIONAL STORY · SCYLLA",88,150);
+  const stage={x:54,y:190,w:width-108,h:height-390};
+  rounded(ctx,stage.x,stage.y,stage.w,stage.h,38,"#302b3d");
+  const imageItem=latest?.media?.find(item=>item.mimeType.startsWith("image/"));
+  const image=imageItem?loaded.get(imageItem.id):undefined;
+  ctx.save(); ctx.beginPath(); ctx.roundRect(stage.x,stage.y,stage.w,stage.h,38); ctx.clip();
+  if(image) drawCover(ctx,image,stage.x,stage.y,stage.w,stage.h);
+  else {
+    const inner=ctx.createLinearGradient(stage.x,stage.y,stage.x+stage.w,stage.y+stage.h);
+    inner.addColorStop(0,"#64517f");inner.addColorStop(1,"#242033");ctx.fillStyle=inner;ctx.fillRect(stage.x,stage.y,stage.w,stage.h);
+  }
+  const shade=ctx.createLinearGradient(0,stage.y+stage.h*.55,0,stage.y+stage.h);
+  shade.addColorStop(0,"#00000000");shade.addColorStop(1,"#000000b8");ctx.fillStyle=shade;ctx.fillRect(stage.x,stage.y,stage.w,stage.h);
+  ctx.restore();
+  const body=latest?.body||"Your story begins here.";
+  ctx.font="600 42px Segoe UI, Arial";ctx.fillStyle="#fff";
+  const rawLines=wrap(ctx,body,stage.w-100);
+  const lines=rawLines.length>8?["…",...rawLines.slice(-7)]:rawLines;
+  const lineStart=stage.y+stage.h-90-lines.length*54;
+  ctx.save();ctx.beginPath();ctx.roundRect(stage.x,stage.y,stage.w,stage.h,38);ctx.clip();
+  lines.forEach((line,index)=>ctx.fillText(line,stage.x+50,lineStart+index*54));
+  ctx.restore();
+  ctx.fillStyle="#e4dfeb";ctx.font="20px Segoe UI, Arial";
+  ctx.fillText(latest?latest.author:options.title,stage.x+50,stage.y+stage.h-35);
+  rounded(ctx,68,height-125,width-136,64,32,"#ffffff20");
+  ctx.strokeStyle="#ffffffaa";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(68,height-125,width-136,64,32);ctx.stroke();
+  ctx.fillStyle="#fff";ctx.font="22px Segoe UI, Arial";ctx.fillText("Reply to story…",96,height-85);
+  ctx.textAlign="right";ctx.fillText("♡",width-100,height-85);ctx.textAlign="left";
+  ctx.fillStyle="#d4d0dc";ctx.font="16px Segoe UI, Arial";
+  ctx.fillText("Fictional mockup · Not affiliated with Instagram",68,height-30);
+}
+function renderNotificationExport(ctx:CanvasRenderingContext2D,options:ExportOptions,width:number,height:number) {
+  const background=ctx.createLinearGradient(0,0,width,height);
+  background.addColorStop(0,"#9aa4b8");background.addColorStop(.55,"#59657c");background.addColorStop(1,"#343e53");
+  ctx.fillStyle=background;ctx.fillRect(0,0,width,height);
+  ctx.fillStyle="#fff";ctx.font="200 112px Segoe UI, Arial";ctx.textAlign="center";ctx.fillText("9:41",width/2,165);
+  ctx.font="26px Segoe UI, Arial";ctx.fillText(new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}),width/2,215);
+  ctx.textAlign="left";ctx.font="700 22px Segoe UI, Arial";ctx.fillText("NOTIFICATIONS · FICTIONAL MOCKUP",62,310);
+  let y=350;
+  for(const [index,message] of options.messages.entries()) {
+    ctx.font="25px Segoe UI, Arial";const lines=wrap(ctx,message.body||"Attachment",750);
+    const cardHeight=Math.max(150,112+lines.length*38);
+    rounded(ctx,48,y,width-96,cardHeight,28,"#f7f8fb");
+    rounded(ctx,76,y+26,58,58,15,"#6d5b8f");
+    ctx.fillStyle="#fff";ctx.font="700 27px Segoe UI, Arial";ctx.textAlign="center";ctx.fillText(options.title.slice(0,1).toUpperCase(),105,y+64);
+    ctx.textAlign="left";ctx.fillStyle="#252832";ctx.font="700 23px Segoe UI, Arial";ctx.fillText(options.title,158,y+50);
+    ctx.fillStyle="#737986";ctx.font="17px Segoe UI, Arial";ctx.textAlign="right";ctx.fillText((index+1)+"m ago",width-82,y+50);
+    ctx.textAlign="left";ctx.fillStyle="#252832";ctx.font="24px Segoe UI, Arial";
+    lines.forEach((line,lineIndex)=>ctx.fillText(line,158,y+90+lineIndex*34));
+    ctx.fillStyle="#777d89";ctx.font="16px Segoe UI, Arial";ctx.fillText(message.author+" · SCYLLA",158,y+cardHeight-18);
+    y+=cardHeight+18;
+  }
+  ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="17px Segoe UI, Arial";
+  ctx.fillText("SCYLLA · Fictional notifications · Nothing was sent to a device",width/2,height-30);
+  ctx.textAlign="left";
+}
+
 export async function renderConversationImage(options:ExportOptions):Promise<Blob> {
   const scale=Math.max(1,Math.min(3,options.scale)); const width=1080; const padding=76; const contentWidth=width-padding*2;
   const theme=palette[options.platform]??palette.imessage;
