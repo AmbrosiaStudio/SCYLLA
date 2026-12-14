@@ -54,13 +54,13 @@ function header(ctx:CanvasRenderingContext2D,title:string,platform:string,width:
     ctx.fillStyle=ink;ctx.font="700 30px Segoe UI, Arial";ctx.fillText(title,128,76);
   }
   ctx.fillStyle=platform==="x"?"#71767b":c.muted;ctx.font="18px Segoe UI, Arial";
+  ctx.textAlign=platform==="imessage"?"center":"left";
   ctx.fillText(platform==="x"?"@"+title.toLowerCase().replace(/[^a-z0-9_]/g,"")+" · Direct Messages":
     platform==="imessage"?"iMessage · Fictional conversation":
     platform==="whatsapp"?"online · fictional profile":
     platform==="telegram"?"last seen recently · fictional":
     "Fictional conversation · SCYLLA",platform==="imessage"?width/2:128,112);
-  if(platform==="imessage")ctx.textAlign="center";
-  if(platform==="imessage")ctx.textAlign="left";
+  ctx.textAlign="left";
   ctx.fillStyle=ink;ctx.font="22px Segoe UI, Arial";ctx.textAlign="right";
   ctx.fillText(platform==="whatsapp"?"☎":platform==="telegram"?"☎":platform==="messenger"?"☎":platform==="instagram"?"⌕":platform==="snapchat"?"◉":"⋯",width-35,78);
   ctx.textAlign="left";
