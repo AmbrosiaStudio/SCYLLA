@@ -2,6 +2,7 @@ mod editing;
 mod history;
 mod media;
 mod projects;
+mod profiles;
 mod workspace;
 
 use std::{path::PathBuf, sync::Mutex};
@@ -26,6 +27,7 @@ pub fn run() {
             let database_path = app_data.join("scylla.sqlite3");
             let connection = rusqlite::Connection::open(database_path)?;
             projects::initialize(&connection)?;
+            profiles::initialize(&connection)?;
             workspace::initialize(&connection)?;
             history::initialize(&connection)?;
             media::initialize(&connection)?;
@@ -36,6 +38,8 @@ pub fn run() {
             app_health,
             projects::list_projects,
             projects::create_project,
+            profiles::get_x_profile,
+            profiles::save_x_profile,
             projects::list_messages,
             projects::add_message,
             workspace::list_conversations,
