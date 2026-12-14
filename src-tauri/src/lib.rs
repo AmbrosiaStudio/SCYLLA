@@ -1,3 +1,4 @@
+mod editing;
 mod projects;
 mod workspace;
 
@@ -37,7 +38,9 @@ pub fn run() {
             workspace::list_characters,
             workspace::create_character,
             workspace::update_message,
-            workspace::delete_message
+            workspace::delete_message,
+            editing::list_conversation_messages,
+            editing::add_conversation_message
         ])
         .run(tauri::generate_context!())
         .expect("error while running SCYLLA");

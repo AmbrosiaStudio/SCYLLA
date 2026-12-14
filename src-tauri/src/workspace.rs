@@ -75,6 +75,26 @@ pub fn initialize(connection: &Connection) -> Result<(), rusqlite::Error> {
     if !has_conversation_id {
         connection.execute("ALTER TABLE messages ADD COLUMN conversation_id TEXT REFERENCES conversations(id) ON DELETE SET NULL", [])?;
     }
+
+    // Preserve legacy project-level messages by moving them into a default conversation.
+    connection.execute(
+        "INSERT INTO conversations (id, project_id, title, platform, created_at, updated_at)
+         SELECT lower(hex(randomblob(16))), p.id, 'Conversation 1', 'imessage', datetime('now'), datetime('now')
+         FROM projects p
+         WHERE EXISTS (SELECT 1 FROM messages m WHERE m.project_id = p.id AND m.conversation_id IS NULL)
+           AND NOT EXISTS (SELECT 1 FROM conversations c WHERE c.project_id = p.id)",
+        [],
+    )?;
+    connection.execute(
+        "UPDATE messages
+         SET conversation_id = (
+           SELECT c.id FROM conversations c
+           WHERE c.project_id = messages.project_id
+           ORDER BY c.created_at ASC LIMIT 1
+         )
+         WHERE conversation_id IS NULL",
+        [],
+    )?;
     Ok(())
 }
 
