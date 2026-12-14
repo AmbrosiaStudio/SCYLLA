@@ -67,8 +67,7 @@ function XRenderer({title,messages,loading,actions}:Props) {
       <span className="x-dm-icon" aria-hidden="true"><Info size={19}/></span>
     </header>
     <div className="x-dm-thread">
-      <div className="x-dm-disclosure">SCYLLA · FICTIONAL DIRECT MESSAGE</div>
-      <div className="x-dm-profile"><div className="x-dm-large-avatar">{title.slice(0,1).toUpperCase()}</div><strong>{title}</strong><span>@{handle}</span><small>You're viewing a fictional conversation</small></div>
+      {messages.length === 0 && <div className="x-dm-profile"><div className="x-dm-large-avatar">{title.slice(0,1).toUpperCase()}</div><strong>{title}</strong><span>@{handle}</span></div>}
       {loading && <Empty loading label="messages"/>}
       {!loading && !messages.length && <Empty loading={false}/>}
       {messages.map(message => <article className={"x-dm-row "+message.direction} key={message.id}>
@@ -81,14 +80,13 @@ function XRenderer({title,messages,loading,actions}:Props) {
       </article>)}
     </div>
     <footer className="x-dm-compose"><span className="x-dm-tool" aria-hidden="true"><Paperclip size={17}/></span><span className="x-dm-input-placeholder">Start a message</span><span className="x-dm-tool" aria-hidden="true"><Camera size={17}/></span><span className="x-dm-tool x-dm-gif" aria-hidden="true">GIF</span><span className="x-dm-tool" aria-hidden="true">☺</span><span className="x-dm-tool" aria-hidden="true"><Send size={17}/></span></footer>
-    <div className="x-compose-note">Messages are fictional and are not sent to X.</div>
   </div>;
 }
 
 function WhatsAppRenderer({title,messages,loading,actions}:Props) {
   return <div className="wa-device">
     <header className="wa-header"><div className="wa-back">‹</div><div className="wa-avatar">{title.slice(0,1).toUpperCase()}</div><div className="wa-contact"><strong>{title}</strong><small>online · fictional profile</small></div><Video size={18}/><Phone size={17}/><MoreHorizontal size={18}/></header>
-    <div className="wa-encryption">🔒 Messages are fictional and stored only in this project.</div>
+    <div className="wa-encryption">🔒 Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them.</div>
     <div className="wa-thread">{messages.length > 0 && <div className="wa-date">{dateLabel(messages[0].createdAt)}</div>}
       {loading && <Empty loading/>}{!loading && !messages.length && <Empty loading={false}/>}
       {messages.map(message=><article className={"wa-row "+message.direction} key={message.id}>
@@ -97,7 +95,6 @@ function WhatsAppRenderer({title,messages,loading,actions}:Props) {
         <MessageActions message={message} actions={actions}/>
       </article>)}
     </div><footer className="wa-compose"><Paperclip size={17}/><span>Message</span><Camera size={17}/><Mic size={18}/></footer>
-    <div className="wa-disclosure">SCYLLA · WHATSAPP-STYLE FICTIONAL MOCKUP</div>
   </div>;
 }
 
@@ -112,7 +109,6 @@ function TelegramRenderer({title,messages,loading,actions}:Props) {
         <MessageActions message={message} actions={actions}/>
       </article>)}
     </div><footer className="tg-compose"><Smile size={17}/><span>Message</span><Paperclip size={17}/><Mic size={18}/></footer>
-    <div className="tg-disclosure">FICTIONAL TELEGRAM-STYLE PREVIEW · NOT CONNECTED</div>
   </div>;
 }
 function SmileIcon(){return <span aria-hidden="true">☺</span>;}
@@ -120,32 +116,29 @@ function SmileIcon(){return <span aria-hidden="true">☺</span>;}
 function InstagramRenderer({title,messages,loading,actions}:Props) {
   return <div className="ig-device">
     <header className="ig-header"><span>‹</span><div className="ig-ring"><div>{title.slice(0,1).toUpperCase()}</div></div><div><strong>{title}</strong><small>fictional account</small></div><Phone size={18}/><Video size={18}/></header>
-    <div className="ig-profile"><div className="ig-ring large"><div>{title.slice(0,1).toUpperCase()}</div></div><strong>{title}</strong><small>Instagram-style conversation</small><span>FICTIONAL PROFILE</span></div>
+    {messages.length === 0 && <div className="ig-profile"><div className="ig-ring large"><div>{title.slice(0,1).toUpperCase()}</div></div><strong>{title}</strong><small>Instagram</small></div>}
     <div className="ig-thread">{loading && <Empty loading/>}{!loading && !messages.length && <Empty loading={false}/>}
       {messages.map(message=><article className={"ig-row "+message.direction} key={message.id}><EditableBody message={message} actions={actions}/><small>{new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small><MessageActions message={message} actions={actions}/></article>)}
     </div><footer className="ig-compose"><Camera size={18}/><span>Message…</span><Mic size={18}/><Image size={18}/></footer>
-    <div className="ig-disclosure">SCYLLA · FICTIONAL DM MOCKUP</div>
   </div>;
 }
 function MessengerRenderer({title,messages,loading,actions}:Props) {
   return <div className="ms-device">
     <header className="ms-header"><span>‹</span><div className="ms-avatar">{title.slice(0,1).toUpperCase()}</div><div><strong>{title}</strong><small>Active now · fictional</small></div><Phone size={18}/><Video size={18}/><Info size={18}/></header>
-    <div className="ms-thread"><div className="ms-disclosure">This is a fictional conversation</div>
+    <div className="ms-thread"><div className="ms-disclosure">🔒 End-to-end encrypted</div>
       {loading && <Empty loading/>}{!loading && !messages.length && <Empty loading={false}/>}
       {messages.map(message=><article className={"ms-row "+message.direction} key={message.id}><EditableBody message={message} actions={actions}/><small>{new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small><MessageActions message={message} actions={actions}/></article>)}
     </div><footer className="ms-compose"><span>＋</span><span>Aa</span><Mic size={18}/><Image size={18}/><Heart size={18}/></footer>
-    <div className="ms-disclosure-bottom">FICTIONAL MESSENGER-STYLE PREVIEW</div>
   </div>;
 }
 
 function SnapchatRenderer({title,messages,loading,actions}:Props) {
   return <div className="snap-device">
     <header className="snap-header"><span>‹</span><div className="snap-avatar">{title.slice(0,1).toUpperCase()}</div><div><strong>{title}</strong><small>fictional friend</small></div><Video size={18}/><Phone size={18}/></header>
-    <div className="snap-thread"><div className="snap-safety">Chat · Fictional mockup</div>
+    <div className="snap-thread"><div className="snap-safety">{messages.length > 0 ? dateLabel(messages[0].createdAt) : "Chat"}</div>
       {loading && <Empty loading/>}{!loading && !messages.length && <Empty loading={false}/>}
       {messages.map(message=><article className={"snap-row "+message.direction} key={message.id}><div className="snap-snap-label">{message.direction==="incoming"?"CHAT":"CHAT · SENT"}</div><EditableBody message={message} actions={actions}/><small className="snap-status">{message.direction==="incoming"?"Received":"Delivered"} · {new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small><MessageActions message={message} actions={actions}/></article>)}
     </div><footer className="snap-compose"><Camera size={20}/><span>Send a chat</span><span>🎤</span><SmileIcon/></footer>
-    <div className="snap-disclosure">SCYLLA · NOT CONNECTED TO SNAPCHAT</div>
   </div>;
 }
 
