@@ -8,6 +8,7 @@ export type PlatformExportOptions = {
   scale: number;
   quality: number;
   loaded?: Map<string, HTMLImageElement>;
+  os?: "ios" | "android";
 };
 
 type Colors = { background: string; surface: string; ink: string; muted: string; outgoing: string; incoming: string };
@@ -33,13 +34,36 @@ function lines(ctx:CanvasRenderingContext2D,value:string,max:number):string[] {
   if(current) result.push(current);
   return result.length?result:[""];
 }
-function header(ctx:CanvasRenderingContext2D,title:string,platform:string,width:number) {
-  const c=colors[platform]; rounded(ctx,0,0,width,150,0,c.surface);
-  ctx.fillStyle=c.ink; ctx.font="700 34px Segoe UI, Arial"; ctx.fillText(title,92,76);
-  ctx.fillStyle=c.muted; ctx.font="20px Segoe UI, Arial";
-  ctx.fillText(platform==="x"?"Direct Messages · Fictional conversation":"FICTIONAL CONVERSATION · SCYLLA",92,112);
-  rounded(ctx,38,44,38,38,19,platform==="snapchat"?"#ffdf00":c.outgoing);
-  ctx.fillStyle=platform==="snapchat"?"#111":"#fff"; ctx.font="700 19px Segoe UI, Arial"; ctx.textAlign="center"; ctx.fillText(title.slice(0,1).toUpperCase(),57,70); ctx.textAlign="left";
+function header(ctx:CanvasRenderingContext2D,title:string,platform:string,width:number,os:"ios"|"android") {
+  const c=colors[platform];
+  const bar=platform==="whatsapp"&&os==="android"?"#075e54":
+    platform==="telegram"&&os==="android"?"#527da3":
+    platform==="snapchat"&&os==="android"?"#fffc00":
+    platform==="x"?"#000":c.surface;
+  const ink=platform==="whatsapp"&&os==="android"||platform==="telegram"&&os==="android"||platform==="x"?"#fff":
+    platform==="snapchat"?"#111":c.ink;
+  ctx.fillStyle=bar;ctx.fillRect(0,0,width,150);
+  ctx.fillStyle=ink;ctx.font="600 15px Segoe UI, Arial";ctx.fillText("9:41",32,24);
+  ctx.textAlign="right";ctx.font="15px Segoe UI, Arial";ctx.fillText(os==="ios"?"●●●  Wi-Fi  ▰":"▴  Wi-Fi  ▰",width-30,24);ctx.textAlign="left";
+  ctx.fillStyle=ink;ctx.font="700 34px Segoe UI, Arial";
+  if(platform==="imessage") { ctx.textAlign="center";ctx.fillText(title,width/2,80);ctx.textAlign="left"; }
+  else {
+    ctx.fillText("‹",34,83);
+    rounded(ctx,70,49,42,42,21,platform==="snapchat"?"#fff":c.outgoing);
+    ctx.fillStyle=platform==="snapchat"?"#111":"#fff";ctx.font="700 19px Segoe UI, Arial";ctx.textAlign="center";ctx.fillText(title.slice(0,1).toUpperCase(),91,78);ctx.textAlign="left";
+    ctx.fillStyle=ink;ctx.font="700 30px Segoe UI, Arial";ctx.fillText(title,128,76);
+  }
+  ctx.fillStyle=platform==="x"?"#71767b":c.muted;ctx.font="18px Segoe UI, Arial";
+  ctx.fillText(platform==="x"?"@"+title.toLowerCase().replace(/[^a-z0-9_]/g,"")+" · Direct Messages":
+    platform==="imessage"?"iMessage · Fictional conversation":
+    platform==="whatsapp"?"online · fictional profile":
+    platform==="telegram"?"last seen recently · fictional":
+    "Fictional conversation · SCYLLA",platform==="imessage"?width/2:128,112);
+  if(platform==="imessage")ctx.textAlign="center";
+  if(platform==="imessage")ctx.textAlign="left";
+  ctx.fillStyle=ink;ctx.font="22px Segoe UI, Arial";ctx.textAlign="right";
+  ctx.fillText(platform==="whatsapp"?"☎":platform==="telegram"?"☎":platform==="messenger"?"☎":platform==="instagram"?"⌕":platform==="snapchat"?"◉":"⋯",width-35,78);
+  ctx.textAlign="left";
 }
 function drawAttachments(ctx:CanvasRenderingContext2D,message:RenderMessage,loaded:Map<string,HTMLImageElement>|undefined,x:number,y:number,maxWidth:number,ink:string):number {
   let offset=0;
@@ -80,7 +104,7 @@ export async function renderPlatformExport(options:PlatformExportOptions):Promis
   if(220+cardHeights.reduce((sum,n)=>sum+n+rowSpacing,0)+100>8000) throw new Error("This conversation is too long for one image. Export a smaller selection.");
   canvas.width=width*scale; canvas.height=height*scale; ctx.scale(scale,scale);
   ctx.fillStyle=c.background; ctx.fillRect(0,0,width,height);
-  header(ctx,options.title,options.platform,width);
+  header(ctx,options.title,options.platform,width,options.os??"ios");
   let y=190;
   for(const [index,{message,wrapped}] of prepared.entries()) {
     const isOut=message.direction==="outgoing";
