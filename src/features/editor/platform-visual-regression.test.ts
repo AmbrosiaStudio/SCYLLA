@@ -37,6 +37,21 @@ describe("platform visual system regression", () => {
     expect(stylesheet).toContain('.platform-os-preview[data-platform="snapchat"][data-os="android"]');
   });
 
+  it("keeps the message composer pinned while the preview scrolls on short Windows windows", () => {
+    expect(stylesheet).toContain(".editor-shell{height:100dvh;min-height:0;overflow:hidden}");
+    expect(stylesheet).toContain("grid-template-rows:auto minmax(0,1fr) auto");
+    expect(stylesheet).toContain(".message-composer{min-height:0;max-height:38dvh;overflow-y:auto");
+    expect(stylesheet).toContain(".conversation-canvas,.platform-canvas");
+  });
+
+  it("supports direction-aware X message wrapping and styled editor controls", () => {
+    expect(stylesheet).toContain("unicode-bidi:plaintext");
+    expect(stylesheet).toContain(".x-dm-row .message-bubble");
+    expect(stylesheet).toContain(".export-button.capture");
+    expect(stylesheet).toContain(".select-field");
+    expect(stylesheet).toContain(".conversation-management");
+  });
+
   it("keeps keyboard and touch message actions visible", () => {
     expect(stylesheet).toContain(".message-actions{opacity:1}");
     expect(stylesheet).toContain(".message-actions button:focus-visible");
