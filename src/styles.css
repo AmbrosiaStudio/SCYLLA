@@ -196,3 +196,29 @@
 @media(max-width:900px){.platform-canvas{justify-content:flex-start}.imessage-device,.x-device,.wa-device,.tg-device,.ig-device,.ms-device,.snap-device{width:min(390px,calc(100vw - 28px));height:min(720px,calc(100dvh - 220px));min-height:390px;flex:0 0 auto}}
 @media(max-width:700px){.platform-canvas{padding:10px 7px;align-items:stretch}.imessage-device,.x-device,.wa-device,.tg-device,.ig-device,.ms-device,.snap-device{width:100%;height:100%;min-height:360px;max-height:none;border-radius:15px}.imessage-row,.x-post,.wa-row,.tg-row,.ig-row,.ms-row,.snap-row{max-width:92%}}
 @media(hover:none){.message-actions{opacity:1}}
+
+/* X direct-message conversation: not a public timeline/post card. */
+.x-dm-header{height:68px;flex:0 0 68px;display:flex;align-items:center;gap:11px;padding:0 15px;border-bottom:1px solid #2f3336;background:#000}
+.x-dm-back{font-size:30px;line-height:1;color:#e7e9ea;width:18px}
+.x-dm-avatar,.x-dm-large-avatar{display:grid;place-items:center;border-radius:50%;background:#34465b;color:#fff;font-weight:700}
+.x-dm-avatar{width:37px;height:37px;flex:0 0 37px;font-size:13px}
+.x-dm-contact{display:grid;gap:3px;min-width:0;flex:1}
+.x-dm-contact strong{font-size:12px;color:#e7e9ea}.x-dm-contact small{font-size:9px;color:#71767b}
+.x-dm-icon{width:34px;height:34px;border:0;border-radius:50%;display:grid;place-items:center;background:transparent;color:#1d9bf0}
+.x-dm-icon:hover{background:#1d9bf01c}
+.x-dm-thread{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:13px;padding:10px 13px 18px;background:#000}
+.x-dm-disclosure{align-self:center;color:#71767b;font-size:7px;letter-spacing:.8px;padding:5px 8px}
+.x-dm-profile{display:grid;justify-items:center;gap:4px;padding:12px 0 18px;border-bottom:1px solid #2f3336;margin-bottom:6px}
+.x-dm-large-avatar{width:62px;height:62px;font-size:20px;margin-bottom:5px}
+.x-dm-profile strong{font-size:12px;color:#e7e9ea}.x-dm-profile span{font-size:9px;color:#71767b}.x-dm-profile small{font-size:8px;color:#71767b}
+.x-dm-row{position:relative;display:flex;flex-direction:column;gap:4px;max-width:84%;padding:9px 12px;border-radius:18px}
+.x-dm-row.incoming{align-self:flex-start;background:#202327;color:#e7e9ea;border-bottom-left-radius:5px}
+.x-dm-row.outgoing{align-self:flex-end;background:#1d9bf0;color:#fff;border-bottom-right-radius:5px}
+.x-dm-row .message-bubble{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;line-height:1.45;color:inherit}
+.x-dm-row>small{align-self:flex-end;color:#aab0b5;font-size:7px}
+.x-dm-row.outgoing>small{color:#e4f3ff}
+.x-dm-row .message-actions{position:absolute;top:2px;right:4px;transform:translateY(-100%)}
+.x-dm-compose{height:54px;flex:0 0 54px;display:flex;align-items:center;gap:9px;padding:0 12px;background:#000;border-top:1px solid #2f3336}
+.x-dm-compose button{border:0;background:transparent;color:#1d9bf0;font-size:20px;display:grid;place-items:center;min-width:27px;height:30px}
+.x-dm-compose span{flex:1;border:1px solid #33383d;border-radius:22px;padding:9px 13px;color:#71767b;font-size:9px}
+.x-compose-note{height:19px;flex:0 0 19px;text-align:center;padding:3px;background:#000;color:#71767b;font-size:6px;letter-spacing:.4px}
