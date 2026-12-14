@@ -34,7 +34,6 @@
     "windows": {
       "nsis": {
         "displayLanguageSelector": false,
-        "installerIcon": "icons/icon.ico"
       }
     }
   }
