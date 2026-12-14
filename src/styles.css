@@ -273,3 +273,32 @@
 .platform-os-preview[data-platform="imessage"] .platform-system-navigation{background:#f5f5fa;color:#15161a}
 .platform-os-preview[data-platform="imessage"] .platform-system-navigation span{background:#17181d}
 @media(max-width:700px){.platform-os-preview{width:calc(100vw - 24px);height:calc(100dvh - 190px);min-height:390px;border-radius:22px}.platform-os-app>.imessage-device,.platform-os-app>.x-device,.platform-os-app>.wa-device,.platform-os-app>.tg-device,.platform-os-app>.ig-device,.platform-os-app>.ms-device,.platform-os-app>.snap-device{border-radius:0}}
+
+/* App content must fill the selected device viewport, including the X renderer. */
+.platform-os-app>.x-device{display:flex;flex-direction:column;overflow:hidden}
+.platform-os-app>.wa-device,.platform-os-app>.tg-device,.platform-os-app>.ig-device,.platform-os-app>.ms-device,.platform-os-app>.snap-device{display:flex;flex-direction:column}
+.platform-os-preview[data-os="android"] .platform-system-status{font-family:Roboto,"Arial",sans-serif}
+.platform-os-preview[data-os="ios"] .platform-system-status{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif}
+.platform-os-preview[data-os="android"] .wa-header{height:58px;flex-basis:58px}
+.platform-os-preview[data-os="ios"] .wa-header{height:62px;flex-basis:62px}
+.platform-os-preview[data-os="android"] .tg-header{height:58px;flex-basis:58px}
+.platform-os-preview[data-os="ios"] .tg-header{height:64px;flex-basis:64px}
+.platform-os-preview[data-os="android"] .ig-header{height:58px;flex-basis:58px}
+.platform-os-preview[data-os="ios"] .ig-header{height:64px;flex-basis:64px}
+.platform-os-preview[data-os="android"] .ms-header{height:58px;flex-basis:58px}
+.platform-os-preview[data-os="ios"] .ms-header{height:64px;flex-basis:64px}
+.platform-os-preview[data-os="android"] .snap-header{height:58px;flex-basis:58px}
+.platform-os-preview[data-os="ios"] .snap-header{height:64px;flex-basis:64px}
+.platform-os-preview[data-os="android"] .wa-row,.platform-os-preview[data-os="android"] .tg-row{border-radius:8px;box-shadow:0 1px 2px #0002}
+.platform-os-preview[data-os="ios"] .wa-row,.platform-os-preview[data-os="ios"] .tg-row{border-radius:17px}
+.platform-os-preview[data-os="android"] .ig-row,.platform-os-preview[data-os="android"] .ms-row{border-radius:18px}
+.platform-os-preview[data-os="ios"] .ig-row,.platform-os-preview[data-os="ios"] .ms-row{border-radius:21px}
+.platform-os-preview[data-os="android"] .wa-compose,.platform-os-preview[data-os="android"] .tg-compose,.platform-os-preview[data-os="android"] .ig-compose,.platform-os-preview[data-os="android"] .ms-compose,.platform-os-preview[data-os="android"] .snap-compose{height:58px;flex-basis:58px}
+.platform-os-preview[data-os="ios"] .wa-compose,.platform-os-preview[data-os="ios"] .tg-compose,.platform-os-preview[data-os="ios"] .ig-compose,.platform-os-preview[data-os="ios"] .ms-compose,.platform-os-preview[data-os="ios"] .snap-compose{height:52px;flex-basis:52px}
+.platform-os-preview[data-os="android"] .x-dm-header{height:60px;flex-basis:60px}
+.platform-os-preview[data-os="ios"] .x-dm-header{height:68px;flex-basis:68px}
+.platform-os-preview[data-os="android"] .x-dm-compose{height:58px;flex-basis:58px}
+.platform-os-preview[data-os="ios"] .x-dm-compose{height:54px;flex-basis:54px}
+.platform-os-preview[data-os="android"] .imessage-device{border-radius:0}
+.platform-os-preview[data-os="android"] .platform-system-navigation span{width:108px}
+@media(max-width:700px){.platform-os-preview{width:calc(100vw - 24px);height:calc(100dvh - 190px);min-height:390px}.platform-os-app{min-height:0}}
