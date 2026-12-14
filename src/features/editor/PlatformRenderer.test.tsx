@@ -59,6 +59,23 @@ describe("platform-specific renderers", () => {
     expect(screen.getByText(/Messages are fictional/)).toBeTruthy();
   });
 
+  it.each([
+    ["x_ios", "x", "ios"], ["x_android", "x", "android"],
+    ["whatsapp_ios", "whatsapp", "ios"], ["whatsapp_android", "whatsapp", "android"],
+    ["telegram_ios", "telegram", "ios"], ["telegram_android", "telegram", "android"],
+    ["instagram_ios", "instagram", "ios"], ["instagram_android", "instagram", "android"],
+    ["messenger_ios", "messenger", "ios"], ["messenger_android", "messenger", "android"],
+    ["snapchat_ios", "snapchat", "ios"], ["snapchat_android", "snapchat", "android"],
+    ["imessage", "imessage", "ios"],
+  ])("%s selects the right platform and OS shell", (value, platform, os) => {
+    const { container } = render(<PlatformRenderer platform={value} title="Mira" messages={[baseMessage]} loading={false} actions={noopActions}/>);
+    const shell = container.querySelector(".platform-os-preview");
+    expect(shell?.getAttribute("data-platform")).toBe(platform);
+    expect(shell?.getAttribute("data-os")).toBe(os);
+    expect(container.querySelector(".platform-system-status")).not.toBeNull();
+    expect(container.querySelector(".platform-system-navigation")).not.toBeNull();
+  });
+
   it("shows a clear fictional disclosure for social previews", () => {
     render(<PlatformRenderer platform="whatsapp" title="Mira" messages={[]} loading={false} actions={noopActions}/>);
     expect(screen.getByText(/FICTIONAL MOCKUP/)).toBeTruthy();
