@@ -1,3 +1,4 @@
+import { renderPlatformExport } from "./platform-export";
 import type { RenderMessage } from "./PlatformRenderer";
 
 type ExportOptions = { platform: string; title: string; messages: RenderMessage[]; format: "png" | "jpeg"; scale: number; quality: number };
@@ -121,6 +122,9 @@ export async function renderConversationImage(options:ExportOptions):Promise<Blo
     canvas.width=width*scale;canvas.height=height*scale;ctx.scale(scale,scale);
     renderNotificationExport(ctx,options,width,height);
     return encodeCanvas(canvas,options.format,options.quality);
+  }
+  if (["imessage","x","whatsapp","telegram","instagram","messenger","snapchat"].includes(options.platform)) {
+    return renderPlatformExport(options);
   }
   const imageHeight=(image:HTMLImageElement)=>Math.min(480,(contentWidth-30)*image.height/image.width);
   const lineHeight=37; let height=310;
