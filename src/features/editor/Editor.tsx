@@ -3,7 +3,8 @@ import type { FormEvent, KeyboardEvent } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import {
   ArrowLeft, ChevronDown, ImagePlus, MoreHorizontal, Paperclip, Send,
-  Smile, Plus, X, MessageSquare, Undo2, Redo2, Download,
+  Smile, Plus, X, MessageSquare, Undo2, Redo2, Download, Camera, FileImage,
+  Smartphone, MessageSquareText, UserRound, Pencil, Trash2, Check, XCircle,
 } from "lucide-react";
 import PlatformRenderer from "./PlatformRenderer";
 import { downloadBlob, renderConversationImage } from "./export";
@@ -70,6 +71,8 @@ export default function Editor({ project, onBack }: Props) {
   const [exporting, setExporting] = useState(false);
   const [revisionMessageId, setRevisionMessageId] = useState<string | null>(null);
   const [revisions, setRevisions] = useState<MessageRevision[]>([]);
+  const [renamingConversation, setRenamingConversation] = useState(false);
+  const [renameDraft, setRenameDraft] = useState("");
 
   function commitMessages(update: (current: Message[]) => Message[]) {
     setMessages(update);
@@ -228,6 +231,52 @@ export default function Editor({ project, onBack }: Props) {
     finally { setSaving(false); }
   }
 
+  async function renameConversation(event: FormEvent) {
+    event.preventDefault();
+    if (!activeConversation || !renameDraft.trim() || saving) return;
+    setSaving(true);
+    try {
+      const updated = await invoke<Conversation>("update_conversation_title", {
+        conversationId: activeConversation.id, title: renameDraft.trim(),
+      });
+      setActiveConversation(updated);
+      setConversations((current) => current.map((item) => item.id === updated.id ? updated : item));
+      setRenamingConversation(false);
+      setNotice("Conversation renamed.");
+    } catch (cause) { setError(String(cause)); }
+    finally { setSaving(false); }
+  }
+
+  async function removeConversation() {
+    const current = activeConversation;
+    if (!current || saving) return;
+    if (!window.confirm("Delete this conversation and all its messages and attachments? This cannot be undone.")) return;
+    setSaving(true);
+    try {
+      await invoke("delete_conversation", { conversationId: current.id });
+      const remaining = conversations.filter((item) => item.id !== current.id);
+      if (remaining.length > 0) {
+        setConversations(remaining);
+        setActiveConversation(remaining[0]);
+        setEditingId(null);
+        setRevisionMessageId(null);
+        await Promise.all([loadMessages(remaining[0].id), loadMedia(remaining[0].id), loadHistoryStatus(remaining[0].id)]);
+      } else {
+        const replacement = await invoke<Conversation>("create_conversation", {
+          projectId: project.id, title: "Conversation 1", platform: "imessage",
+        });
+        setConversations([replacement]);
+        setActiveConversation(replacement);
+        setMessages([]);
+        setMediaByMessage({});
+        await loadHistoryStatus(replacement.id);
+      }
+      setRenamingConversation(false);
+      setNotice("Conversation deleted. A clean workspace is ready.");
+    } catch (cause) { setError(String(cause)); }
+    finally { setSaving(false); }
+  }
+
   async function changePlatform(platform: string) {
     if (!activeConversation || saving || activeConversation.platform === platform) return;
     setSaving(true);
@@ -341,23 +390,23 @@ export default function Editor({ project, onBack }: Props) {
             <MessageSquare size={15}/><span><strong>{item.title}</strong><small>{platformDisplayName(item.platform)}</small></span>
           </button>)}
           {showConversationForm && <form className="inline-create-form" onSubmit={createConversation}>
-            <label>Conversation name<input autoFocus maxLength={120} value={conversationTitle} onChange={(e) => setConversationTitle(e.target.value)} placeholder="e.g. Group chat"/></label>
-            <label>Platform<select value={conversationPlatform} onChange={(e) => setConversationPlatform(e.target.value)}>{platforms.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</select></label>
+            <label><span className="form-field-title"><MessageSquareText size={13}/> Conversation name</span><input autoFocus maxLength={120} value={conversationTitle} onChange={(e) => setConversationTitle(e.target.value)} placeholder="e.g. Group chat"/></label>
+            <label><span className="form-field-title"><Smartphone size={13}/> Platform</span><div className="select-field"><select value={conversationPlatform} onChange={(e) => setConversationPlatform(e.target.value)}>{platforms.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</select><ChevronDown size={13}/></div></label>
             <div><button type="button" className="button-secondary" onClick={() => setShowConversationForm(false)}>Cancel</button><button className="button-primary" disabled={!conversationTitle.trim() || saving}>Create</button></div>
           </form>}
           <div className="workspace-list-heading character-heading"><span>CHARACTERS · {characters.length}</span><button className="icon-button tiny" aria-label="Add character" onClick={() => setShowCharacterForm((v) => !v)}><Plus size={15}/></button></div>
           <div className="character-list">{characters.map((person) => <div className="character-list-item" key={person.id}><span className="character-avatar">{person.displayName.slice(0, 1).toUpperCase()}</span><span><strong>{person.displayName}</strong><small>{person.handle ? "@" + person.handle : "Character"}</small></span></div>)}</div>
           {showCharacterForm && <form className="inline-create-form" onSubmit={createCharacter}>
-            <label>Display name<input autoFocus maxLength={80} value={characterName} onChange={(e) => setCharacterName(e.target.value)} placeholder="Character name"/></label>
-            <label>Username<input maxLength={64} value={characterHandle} onChange={(e) => setCharacterHandle(e.target.value)} placeholder="@username"/></label>
-            <label>Bio<textarea rows={2} maxLength={500} value={characterBio} onChange={(e) => setCharacterBio(e.target.value)} placeholder="Short character bio"/></label>
+            <label><span className="form-field-title"><UserRound size={13}/> Display name</span><input autoFocus maxLength={80} value={characterName} onChange={(e) => setCharacterName(e.target.value)} placeholder="Character name"/></label>
+            <label><span className="form-field-title"><MessageSquare size={13}/> Username</span><input maxLength={64} value={characterHandle} onChange={(e) => setCharacterHandle(e.target.value)} placeholder="@username"/></label>
+            <label><span className="form-field-title"><MessageSquareText size={13}/> Bio</span><textarea rows={2} maxLength={500} value={characterBio} onChange={(e) => setCharacterBio(e.target.value)} placeholder="Short character bio"/></label>
             <div><button type="button" className="button-secondary" onClick={() => setShowCharacterForm(false)}>Cancel</button><button className="button-primary" disabled={!characterName.trim() || saving}>Save</button></div>
           </form>}
           <button className="editor-add-item" onClick={() => fileInputRef.current?.click()}><ImagePlus size={15}/> Import media <span>+</span></button>
           <div className="panel-bottom-note">Projects and characters are stored locally. Platform previews are fictional recreations.</div>
         </aside>
         <main className="conversation-workspace">
-          <div className="conversation-toolbar"><div className="conversation-heading"><div className="conversation-avatar">{(activeConversation?.title ?? "C").slice(0, 1).toUpperCase()}</div><div><strong>{activeConversation?.title ?? "Conversation"}</strong><small>{platformLabel} · fictional conversation</small></div><span className="fiction-chip">MOCKUP</span></div><div className="toolbar-controls"><label className="device-target-select"><span>DEVICE</span><select aria-label="Preview device target" value={platformSelectValue(activeConversation?.platform ?? "imessage")} disabled={!activeConversation || saving} onChange={(event) => void changePlatform(event.target.value)}>{platforms.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label><button className="icon-button" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!canUndo} onClick={undo}><Undo2 size={16}/></button><button className="icon-button" aria-label="Redo" title="Redo (Ctrl+Y)" disabled={!canRedo} onClick={redo}><Redo2 size={16}/></button><button className="export-button" disabled={exporting} onClick={() => void exportImage("png")}><Download size={14}/> PNG</button><button className="export-button secondary" disabled={exporting} onClick={() => void exportImage("jpeg")}>JPG</button></div></div>
+          <div className="conversation-toolbar"><div className="conversation-heading"><div className="conversation-avatar">{(activeConversation?.title ?? "C").slice(0, 1).toUpperCase()}</div>{renamingConversation ? <form className="rename-conversation-form" onSubmit={renameConversation}><input aria-label="Conversation name" autoFocus maxLength={120} value={renameDraft} onChange={(event) => setRenameDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Escape") setRenamingConversation(false); }}/><button type="submit" disabled={!renameDraft.trim() || saving} aria-label="Save conversation name"><Check size={14}/></button><button type="button" aria-label="Cancel rename" onClick={() => setRenamingConversation(false)}><XCircle size={14}/></button></form> : <div className="conversation-heading-copy"><strong>{activeConversation?.title ?? "Conversation"}</strong><small>{platformLabel} · fictional conversation</small></div>}<div className="conversation-management"><button className="icon-button" aria-label="Rename conversation" title="Rename conversation" disabled={!activeConversation || saving} onClick={() => { setRenameDraft(activeConversation?.title ?? ""); setRenamingConversation(true); }}><Pencil size={14}/></button><button className="icon-button danger" aria-label="Delete conversation" title="Delete conversation" disabled={!activeConversation || saving} onClick={() => void removeConversation()}><Trash2 size={14}/></button></div><span className="fiction-chip">MOCKUP</span></div><div className="toolbar-controls"><label className="device-target-select"><Smartphone size={13}/><span>DEVICE</span><div className="select-field"><select aria-label="Preview device target" value={platformSelectValue(activeConversation?.platform ?? "imessage")} disabled={!activeConversation || saving} onChange={(event) => void changePlatform(event.target.value)}>{platforms.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select><ChevronDown size={12}/></div></label><button className="icon-button" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!canUndo} onClick={undo}><Undo2 size={16}/></button><button className="icon-button" aria-label="Redo" title="Redo (Ctrl+Y)" disabled={!canRedo} onClick={redo}><Redo2 size={16}/></button><button className="export-button capture" aria-label="Capture screenshot as PNG" title="Capture full conversation · PNG" disabled={exporting || !activeConversation} onClick={() => void exportImage("png")}><Camera size={15}/><span>{exporting ? "Capturing…" : "Screenshot"}</span></button><button className="export-button" aria-label="Export PNG" title="Export high-resolution PNG" disabled={exporting || !activeConversation} onClick={() => void exportImage("png")}><FileImage size={14}/><span>PNG</span></button><button className="export-button secondary" aria-label="Export JPG" title="Export compressed JPG" disabled={exporting || !activeConversation} onClick={() => void exportImage("jpeg")}><Download size={14}/><span>JPG</span></button></div></div>
           <div className="conversation-canvas platform-canvas">
             <div className="canvas-caption">LIVE PREVIEW <span>·</span> FICTIONAL MOCKUP</div>
             <PlatformRenderer
@@ -382,8 +431,8 @@ export default function Editor({ project, onBack }: Props) {
             </section>}
           </div>
           <form className="message-composer" onSubmit={sendMessage}>
-            <div className="composer-topline"><strong>Message editor</strong><span>Enter to send · Shift + Enter for a new line</span></div>
-            <div className="composer-controls"><label>Speaker <select value={direction} onChange={(e) => { const value = e.target.value as "incoming" | "outgoing"; setDirection(value); setAuthor(value === "outgoing" ? "You" : "Character"); }}><option value="outgoing">You · outgoing</option><option value="incoming">Character · incoming</option></select></label><label>Name <input value={author} maxLength={80} onChange={(e) => setAuthor(e.target.value)}/></label></div>
+            <div className="composer-topline"><strong><MessageSquareText size={14}/> Message editor</strong><span>Enter to send · Shift + Enter for a new line</span></div>
+            <div className="composer-controls"><label><span><MessageSquare size={12}/> Speaker</span><div className="select-field"><select value={direction} onChange={(e) => { const value = e.target.value as "incoming" | "outgoing"; setDirection(value); setAuthor(value === "outgoing" ? "You" : "Character"); }}><option value="outgoing">You · outgoing</option><option value="incoming">Character · incoming</option></select><ChevronDown size={12}/></div></label><label><span><UserRound size={12}/> Name</span><input value={author} maxLength={80} onChange={(e) => setAuthor(e.target.value)}/></label></div>
             <div className="composer-input-row"><button type="button" className="composer-icon" aria-label="Attach image or voice" title="Attach image or voice" onClick={() => fileInputRef.current?.click()}><Paperclip size={17}/></button>
               <button type="button" className="composer-icon" aria-label="Add sticker" title="Add sticker" onClick={() => stickerInputRef.current?.click()}><Smile size={17}/></button><textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Write a message…" rows={2} maxLength={10000} onKeyDown={handleComposerKey}/><button type="button" className="composer-icon" aria-label="Insert emoji" title="Insert a quick emoji" onClick={() => setDraft((value) => value + "🙂")}><Smile size={17}/></button><button className="send-button" type="submit" disabled={(!draft.trim() && pendingFiles.length === 0) || saving || !activeConversation} aria-label="Send message"><Send size={17}/></button></div>
             {pendingFiles.length > 0 && <div className="pending-files">{pendingFiles.map((pending, index) => <span key={pending.file.name + index}>{pending.kind === "sticker" ? "Sticker · " : ""}{pending.file.name}<button type="button" onClick={() => setPendingFiles((items) => items.filter((_, i) => i !== index))} aria-label={"Remove " + pending.file.name}>×</button></span>)}</div>}
