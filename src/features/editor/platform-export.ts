@@ -54,8 +54,9 @@ export async function renderPlatformExport(options:PlatformExportOptions):Promis
   ctx.font="500 25px Segoe UI, Arial";
   const prepared=options.messages.map(message=>({message,wrapped:lines(ctx,message.body||"Attachment",contentWidth-64)}));
   const cardHeights=prepared.map(({wrapped})=>Math.max(112,wrapped.length*37+72));
-  const height=Math.min(8000,Math.max(1120,220+cardHeights.reduce((sum,n)=>sum+n+24,0)+100));
-  if(220+cardHeights.reduce((sum,n)=>sum+n+24,0)+100>8000) throw new Error("This conversation is too long for one image. Export a smaller selection.");
+  const rowSpacing=options.platform==="x"?58:24;
+  const height=Math.min(8000,Math.max(1120,220+cardHeights.reduce((sum,n)=>sum+n+rowSpacing,0)+100));
+  if(220+cardHeights.reduce((sum,n)=>sum+n+rowSpacing,0)+100>8000) throw new Error("This conversation is too long for one image. Export a smaller selection.");
   canvas.width=width*scale; canvas.height=height*scale; ctx.scale(scale,scale);
   ctx.fillStyle=c.background; ctx.fillRect(0,0,width,height);
   header(ctx,options.title,options.platform,width);
