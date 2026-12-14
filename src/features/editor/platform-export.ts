@@ -7,6 +7,7 @@ export type PlatformExportOptions = {
   format: "png" | "jpeg";
   scale: number;
   quality: number;
+  loaded?: Map<string, HTMLImageElement>;
 };
 
 type Colors = { background: string; surface: string; ink: string; muted: string; outgoing: string; incoming: string };
@@ -40,6 +41,26 @@ function header(ctx:CanvasRenderingContext2D,title:string,platform:string,width:
   rounded(ctx,38,44,38,38,19,platform==="snapchat"?"#ffdf00":c.outgoing);
   ctx.fillStyle=platform==="snapchat"?"#111":"#fff"; ctx.font="700 19px Segoe UI, Arial"; ctx.textAlign="center"; ctx.fillText(title.slice(0,1).toUpperCase(),57,70); ctx.textAlign="left";
 }
+function drawAttachments(ctx:CanvasRenderingContext2D,message:RenderMessage,loaded:Map<string,HTMLImageElement>|undefined,x:number,y:number,maxWidth:number,ink:string):number {
+  let offset=0;
+  for(const item of message.media??[]) {
+    const image=loaded?.get(item.id);
+    if(image) {
+      const factor=Math.min(1,maxWidth/image.width,420/image.height);
+      const w=image.width*factor,h=image.height*factor;
+      rounded(ctx,x-5,y+offset-5,w+10,h+10,14,"#ffffff");
+      ctx.drawImage(image,x,y+offset,w,h);
+      offset+=h+18;
+    } else {
+      rounded(ctx,x,y+offset,maxWidth,66,12,"#ffffff");
+      ctx.fillStyle=ink;ctx.font="600 18px Segoe UI, Arial";
+      ctx.fillText(item.mimeType.startsWith("audio/")?"♫  Voice message":"Attachment",x+18,y+offset+27);
+      ctx.fillStyle="#777";ctx.font="14px Segoe UI, Arial";ctx.fillText(item.fileName,x+18,y+offset+49);
+      offset+=78;
+    }
+  }
+  return offset;
+}
 function footer(ctx:CanvasRenderingContext2D,y:number,width:number,ink:string) {
   ctx.fillStyle=ink; ctx.font="16px Segoe UI, Arial"; ctx.textAlign="center";
   ctx.fillText("SCYLLA · Fictional mockup · Not affiliated with or sent through this platform",width/2,y);
@@ -53,7 +74,7 @@ export async function renderPlatformExport(options:PlatformExportOptions):Promis
   const contentWidth=width-180;
   ctx.font="500 25px Segoe UI, Arial";
   const prepared=options.messages.map(message=>({message,wrapped:lines(ctx,message.body||"Attachment",contentWidth-64)}));
-  const cardHeights=prepared.map(({wrapped})=>Math.max(112,wrapped.length*37+72));
+  const cardHeights=prepared.map(({message,wrapped})=>Math.max(112,wrapped.length*37+72)+(message.media??[]).reduce((sum,item)=>{const image=options.loaded?.get(item.id);return sum+(image?Math.min(420,640*image.height/image.width)+18:78);},0));
   const rowSpacing=options.platform==="x"?58:24;
   const height=Math.min(8000,Math.max(1120,220+cardHeights.reduce((sum,n)=>sum+n+rowSpacing,0)+100));
   if(220+cardHeights.reduce((sum,n)=>sum+n+rowSpacing,0)+100>8000) throw new Error("This conversation is too long for one image. Export a smaller selection.");
@@ -75,8 +96,9 @@ export async function renderPlatformExport(options:PlatformExportOptions):Promis
       wrapped.forEach((line,i)=>ctx.fillText(line,90,y+78+i*38));
       ctx.fillStyle=c.muted; ctx.font="18px Segoe UI, Arial";
       ctx.fillText("♡  "+(index*7+3)+"     ↻  "+(index+1)+"     ◯  Reply",90,y+h+2);
-      ctx.strokeStyle="#2f3336";ctx.beginPath();ctx.moveTo(60,y+h+25);ctx.lineTo(width-60,y+h+25);ctx.stroke();
-      y+=h+58;
+      const mediaOffset=drawAttachments(ctx,message,options.loaded,90,y+h+34,contentWidth,c.ink);
+      ctx.strokeStyle="#2f3336";ctx.beginPath();ctx.moveTo(60,y+h+mediaOffset+25);ctx.lineTo(width-60,y+h+mediaOffset+25);ctx.stroke();
+      y+=h+mediaOffset+58;
       continue;
     }
     if(options.platform==="instagram") {
@@ -95,7 +117,8 @@ export async function renderPlatformExport(options:PlatformExportOptions):Promis
     ctx.font="15px Segoe UI, Arial";ctx.textAlign="right";
     ctx.fillText(new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}),x+bubbleWidth-18,y+h-12);
     ctx.textAlign="left";
-    y+=h+20;
+    const mediaOffset=drawAttachments(ctx,message,options.loaded,x,y+h+10,Math.min(contentWidth,bubbleWidth),c.ink);
+    y+=h+mediaOffset+20;
   }
   footer(ctx,height-28,width,c.muted);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Could not encode image.")),options.format==="png"?"image/png":"image/jpeg",options.quality));
