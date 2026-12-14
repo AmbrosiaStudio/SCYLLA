@@ -169,3 +169,89 @@ pub fn redo_message_action(state: tauri::State<'_, AppState>, conversation_id: S
     transaction.commit().map_err(|e| e.to_string())?;
     status_for(&connection, &conversation_id)
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rusqlite::Connection;
+
+    fn database() -> Connection {
+        let connection = Connection::open_in_memory().expect("in-memory database");
+        connection.execute_batch(
+            "PRAGMA foreign_keys = ON;
+             CREATE TABLE projects (id TEXT PRIMARY KEY NOT NULL);
+             CREATE TABLE conversations (id TEXT PRIMARY KEY NOT NULL, project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE);
+             CREATE TABLE messages (id TEXT PRIMARY KEY NOT NULL, project_id TEXT NOT NULL, author TEXT NOT NULL, body TEXT NOT NULL, direction TEXT NOT NULL, created_at TEXT NOT NULL, conversation_id TEXT NOT NULL);
+             INSERT INTO projects (id) VALUES ('project');
+             INSERT INTO conversations (id, project_id) VALUES ('conversation', 'project');"
+        ).expect("fixture schema");
+        initialize(&connection).expect("history schema");
+        connection
+    }
+
+    fn sample_message(body: &str) -> Message {
+        Message {
+            id: "message".into(), project_id: "project".into(), author: "Amir".into(),
+            body: body.into(), direction: "outgoing".into(), created_at: "2026-12-14T10:00:00Z".into(),
+        }
+    }
+
+    #[test]
+    fn undo_redo_restores_message_snapshots() {
+        let connection = database();
+        let message = sample_message("first version");
+        connection.execute(
+            "INSERT INTO messages (id, project_id, author, body, direction, created_at, conversation_id)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'conversation')",
+            params![message.id, message.project_id, message.author, message.body, message.direction, message.created_at],
+        ).expect("insert message");
+        record_message(&connection, "project", "conversation", "message", None, Some(&message)).expect("record insert");
+        let status = status_for(&connection, "conversation").expect("history status");
+        assert!(status.can_undo);
+        assert!(!status.can_redo);
+
+        let (sequence, before): (i64, Option<String>) = connection.query_row(
+            "SELECT sequence, before_json FROM history_entries WHERE conversation_id='conversation'",
+            [], |row| Ok((row.get(0)?, row.get(1)?))
+        ).expect("history entry");
+        apply_snapshot(&connection, "message", before, "conversation").expect("undo insert");
+        connection.execute(
+            "UPDATE history_cursors SET cursor_sequence=?1 WHERE conversation_id='conversation'",
+            [sequence - 1],
+        ).expect("move undo cursor");
+        let status = status_for(&connection, "conversation").expect("undo status");
+        assert!(!status.can_undo);
+        assert!(status.can_redo);
+        let count: i64 = connection.query_row("SELECT COUNT(*) FROM messages WHERE id='message'", [], |row| row.get(0)).expect("message count");
+        assert_eq!(count, 0);
+
+        let (sequence, after): (i64, Option<String>) = connection.query_row(
+            "SELECT sequence, after_json FROM history_entries WHERE conversation_id='conversation'",
+            [], |row| Ok((row.get(0)?, row.get(1)?))
+        ).expect("history entry");
+        apply_snapshot(&connection, "message", after, "conversation").expect("redo insert");
+        connection.execute(
+            "UPDATE history_cursors SET cursor_sequence=?1 WHERE conversation_id='conversation'",
+            [sequence],
+        ).expect("move redo cursor");
+        let restored: String = connection.query_row("SELECT body FROM messages WHERE id='message'", [], |row| row.get(0)).expect("restored body");
+        assert_eq!(restored, "first version");
+        let status = status_for(&connection, "conversation").expect("redo status");
+        assert!(status.can_undo);
+        assert!(!status.can_redo);
+    }
+
+    #[test]
+    fn a_new_change_after_undo_discards_only_the_redo_future() {
+        let connection = database();
+        let first = sample_message("first");
+        record_message(&connection, "project", "conversation", "message", None, Some(&first)).expect("first history");
+        connection.execute("INSERT INTO history_cursors (conversation_id, cursor_sequence) VALUES ('conversation', 0) ON CONFLICT(conversation_id) DO UPDATE SET cursor_sequence=0", []).expect("undo cursor");
+        let second = Message { id: "second".into(), body: "second".into(), ..sample_message("second") };
+        record_message(&connection, "project", "conversation", "second", None, Some(&second)).expect("branch history");
+        let count: i64 = connection.query_row("SELECT COUNT(*) FROM history_entries WHERE conversation_id='conversation'", [], |row| row.get(0)).expect("history count");
+        assert_eq!(count, 1);
+        assert!(!status_for(&connection, "conversation").expect("status").can_redo);
+    }
+}

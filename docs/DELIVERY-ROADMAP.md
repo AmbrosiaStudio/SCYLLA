@@ -39,13 +39,14 @@ This is an execution checklist, not a claim that the listed work is already impl
 
 ## Phase 4 — Media and story elements
 - [x] Local image and audio asset storage with a 20 MB per-file limit.
+- [x] Explicit sticker attachment type with image-only validation and separate preview treatment.
 - [x] Attachments linked to messages and previewed in the editor.
 - [x] GIF/WebP/PNG/JPEG and common audio formats.
 - [x] Instagram Story and fictional lock-screen notification renderers.\n- [ ] Crop/fit/position controls, reusable sticker packs and notes.
 - [ ] Asset cleanup and import/export backup tests.
 
 ## Phase 5 — Export and quality
-- [x] Deterministic canvas-based PNG/JPEG export at 2× scale, including image attachments and audio placeholders.
+- [x] Deterministic canvas-based PNG/JPEG export at 2× scale, including image/sticker attachments and audio placeholders.
 - [x] Long-conversation vertical export with platform-specific color/layout profiles.
 - [ ] Export presets, custom dimensions, transparency, crop and quality UI.
 - [ ] Visual regression suite, cross-DPI and accessibility checks.
@@ -53,7 +54,7 @@ This is an execution checklist, not a claim that the listed work is already impl
 ## Phase 6 — Windows delivery
 - [x] Windows CI packaging job for MSI and NSIS/EXE artifacts.
 - [ ] Verify generated artifacts and installer signatures/checksums.
-- [ ] Install, launch, update, uninstall and data-retention smoke tests on clean Windows VM.
+- [ ] Install, launch, update, uninstall and data-retention smoke tests on clean Windows VM (first installer build succeeded; install-path discovery test exposed a failure and is being corrected).
 - [ ] Release notes, rollback instructions and final manual acceptance.
 
 ## Release gate

@@ -52,6 +52,7 @@ jobs:
         shell: pwsh
         run: ./scripts/windows-installer-smoke.ps1
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: SCYLLA-Windows-Installers
           path: |

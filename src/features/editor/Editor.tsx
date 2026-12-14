@@ -12,8 +12,9 @@ type Project = { id: string; name: string; platform: string; createdAt: string; 
 type Message = { id: string; projectId: string; author: string; body: string; direction: "incoming" | "outgoing"; createdAt: string };
 type Conversation = { id: string; projectId: string; title: string; platform: string; createdAt: string; updatedAt: string };
 type Character = { id: string; projectId: string; displayName: string; handle: string | null; bio: string | null; avatarPath: string | null; createdAt: string; updatedAt: string };
-type MediaAsset = { id: string; projectId: string; conversationId: string; messageId: string; fileName: string; mimeType: string; sizeBytes: number; createdAt: string };
-type MessageMedia = { id: string; url: string; mimeType: string; fileName: string };
+type MediaAsset = { id: string; kind: string; projectId: string; conversationId: string; messageId: string; fileName: string; mimeType: string; sizeBytes: number; createdAt: string };
+type MessageMedia = { id: string; url: string; mimeType: string; fileName: string; kind: string };
+type PendingFile = { file: File; kind: "attachment" | "sticker" };
 type HistoryStatus = { canUndo: boolean; canRedo: boolean; cursor: number; latestSequence: number };
 type MessageRevision = { id: string; messageId: string; body: string; author: string; direction: string; operation: string; createdAt: string };
 type Props = { project: Project; onBack: () => void };
@@ -30,7 +31,8 @@ export default function Editor({ project, onBack }: Props) {
   const [characters, setCharacters] = useState<Character[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [mediaByMessage, setMediaByMessage] = useState<Record<string, MessageMedia[]>>({});
-  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
+  const [pendingFiles, setPendingFiles] = useState<PendingFile[]>([]);
+  const stickerInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mediaUrlsRef = useRef<string[]>([]);
   const [draft, setDraft] = useState("");
@@ -134,7 +136,7 @@ export default function Editor({ project, onBack }: Props) {
       const blob = new Blob([decoded.buffer as ArrayBuffer], { type: asset.mimeType });
       const url = URL.createObjectURL(blob);
       urls.push(url);
-      (next[asset.messageId] ??= []).push({ id: asset.id, url, mimeType: asset.mimeType, fileName: asset.fileName });
+      (next[asset.messageId] ??= []).push({ id: asset.id, url, mimeType: asset.mimeType, fileName: asset.fileName, kind: asset.kind });
     }
     mediaUrlsRef.current.forEach(URL.revokeObjectURL);
     mediaUrlsRef.current = urls;
@@ -242,11 +244,11 @@ export default function Editor({ project, onBack }: Props) {
         body: body || "Attachment", direction,
       });
       commitMessages((current) => [...current, message]);
-      for (const file of pendingFiles) {
-        const bytes = Array.from(new Uint8Array(await file.arrayBuffer()));
+      for (const pending of pendingFiles) {
+        const bytes = Array.from(new Uint8Array(await pending.file.arrayBuffer()));
         await invoke<MediaAsset>("save_media", {
           projectId: project.id, conversationId: activeConversation.id, messageId: message.id,
-          fileName: file.name, mimeType: file.type, bytes,
+          fileName: pending.file.name, mimeType: pending.file.type, mediaKind: pending.kind, bytes,
         });
       }
       if (pendingFiles.length) await loadMedia(activeConversation.id);
@@ -355,13 +357,20 @@ export default function Editor({ project, onBack }: Props) {
           <form className="message-composer" onSubmit={sendMessage}>
             <div className="composer-topline"><strong>Message editor</strong><span>Enter to send · Shift + Enter for a new line</span></div>
             <div className="composer-controls"><label>Speaker <select value={direction} onChange={(e) => { const value = e.target.value as "incoming" | "outgoing"; setDirection(value); setAuthor(value === "outgoing" ? "You" : "Character"); }}><option value="outgoing">You · outgoing</option><option value="incoming">Character · incoming</option></select></label><label>Name <input value={author} maxLength={80} onChange={(e) => setAuthor(e.target.value)}/></label></div>
-            <div className="composer-input-row"><button type="button" className="composer-icon" aria-label="Attach file" title="Import media is being added"><Paperclip size={17}/></button><textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Write a message…" rows={2} maxLength={10000} onKeyDown={handleComposerKey}/><button type="button" className="composer-icon" aria-label="Insert emoji" title="Insert a quick emoji" onClick={() => setDraft((value) => value + "🙂")}><Smile size={17}/></button><button className="send-button" type="submit" disabled={(!draft.trim() && pendingFiles.length === 0) || saving || !activeConversation} aria-label="Send message"><Send size={17}/></button></div>
-            {pendingFiles.length > 0 && <div className="pending-files">{pendingFiles.map((file, index) => <span key={file.name + index}>{file.name}<button type="button" onClick={() => setPendingFiles((items) => items.filter((_, i) => i !== index))} aria-label={"Remove " + file.name}>×</button></span>)}</div>}
+            <div className="composer-input-row"><button type="button" className="composer-icon" aria-label="Attach image or voice" title="Attach image or voice" onClick={() => fileInputRef.current?.click()}><Paperclip size={17}/></button>
+              <button type="button" className="composer-icon" aria-label="Add sticker" title="Add sticker" onClick={() => stickerInputRef.current?.click()}><Smile size={17}/></button><textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Write a message…" rows={2} maxLength={10000} onKeyDown={handleComposerKey}/><button type="button" className="composer-icon" aria-label="Insert emoji" title="Insert a quick emoji" onClick={() => setDraft((value) => value + "🙂")}><Smile size={17}/></button><button className="send-button" type="submit" disabled={(!draft.trim() && pendingFiles.length === 0) || saving || !activeConversation} aria-label="Send message"><Send size={17}/></button></div>
+            {pendingFiles.length > 0 && <div className="pending-files">{pendingFiles.map((pending, index) => <span key={pending.file.name + index}>{pending.kind === "sticker" ? "Sticker · " : ""}{pending.file.name}<button type="button" onClick={() => setPendingFiles((items) => items.filter((_, i) => i !== index))} aria-label={"Remove " + pending.file.name}>×</button></span>)}</div>}
             <input ref={fileInputRef} className="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif,audio/mpeg,audio/mp4,audio/ogg,audio/wav,audio/webm" multiple onChange={(event) => {
               const selected = Array.from(event.target.files ?? []);
               const valid = selected.filter((file) => file.size > 0 && file.size <= 20 * 1024 * 1024);
               if (valid.length !== selected.length) setError("Each media file must be smaller than 20 MB.");
-              setPendingFiles((current) => [...current, ...valid].slice(0, 5));
+              setPendingFiles((current) => [...current, ...valid.map((file) => ({file, kind:"attachment" as const}))].slice(0, 5));
+              event.target.value = "";
+            }}/>
+            <input ref={stickerInputRef} className="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file && file.size > 0 && file.size <= 20 * 1024 * 1024) setPendingFiles((current) => [...current, {file, kind:"sticker"}].slice(0, 5));
+              else if (file) setError("Sticker must be smaller than 20 MB.");
               event.target.value = "";
             }}/>
             {error && <p className="editor-error" role="alert">{error}</p>}

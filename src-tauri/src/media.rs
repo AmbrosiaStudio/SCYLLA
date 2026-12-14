@@ -159,6 +159,14 @@ mod tests {
     }
 
     #[test]
+    fn signatures_must_match_declared_mime_types() {
+        assert!(valid_signature("image/png", &[0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a]));
+        assert!(!valid_signature("image/png", b"not a png"));
+        assert!(valid_signature("audio/ogg", b"OggS\0"));
+        assert!(!valid_signature("audio/ogg", b"plain text"));
+    }
+
+    #[test]
     fn media_size_limit_is_twenty_megabytes() {
         assert_eq!(MAX_MEDIA_BYTES, 20 * 1024 * 1024);
     }

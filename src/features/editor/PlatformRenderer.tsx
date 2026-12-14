@@ -1,8 +1,8 @@
-import { Heart, MessageCircle, MoreHorizontal, Repeat2, Send, Share2 } from "lucide-react";
+import { Heart, MessageCircle, MoreHorizontal, Repeat2, Send, Share2, Phone, Video, Info, CheckCheck, Paperclip, Camera } from "lucide-react";
 
 export type RenderMessage = {
   id: string; author: string; body: string; direction: "incoming" | "outgoing";
-  createdAt: string; media?: Array<{ id: string; url: string; mimeType: string; fileName: string }>;
+  createdAt: string; media?: Array<{ id: string; url: string; mimeType: string; fileName: string; kind?: string }>;
 };
 type Actions = { editingId: string | null; editingBody: string; setEditingId: (id: string | null) => void;
   setEditingBody: (value: string) => void; onSave: (message: RenderMessage) => void;
@@ -12,7 +12,8 @@ type Props = { platform: string; title: string; messages: RenderMessage[]; loadi
 function MessageActions({ message, actions }: { message: RenderMessage; actions: Actions }) {
   return <div className="message-actions">
     <button aria-label="Edit message" title="Edit message" onClick={() => { actions.setEditingId(message.id); actions.setEditingBody(message.body); }}>✎</button>
-    <button aria-label="Delete message" title="Delete message" onClick={() => actions.onDelete(message)}>×</button><button aria-label="View version history" title="Version history" onClick={() => actions.onHistory(message)}>↶</button>
+    <button aria-label="Delete message" title="Delete message" onClick={() => actions.onDelete(message)}>×</button>
+    <button aria-label="View version history" title="Version history" onClick={() => actions.onHistory(message)}>↶</button>
   </div>;
 }
 function EditableBody({ message, actions }: { message: RenderMessage; actions: Actions }) {
@@ -21,104 +22,158 @@ function EditableBody({ message, actions }: { message: RenderMessage; actions: A
     <div><button type="button" onClick={() => actions.setEditingId(null)}>Cancel</button><button type="button" disabled={!actions.editingBody.trim() || actions.saving} onClick={() => actions.onSave(message)}>Save</button></div>
   </div>;
   return <>{message.body && <div className="message-bubble">{message.body}</div>}
-    {message.media?.map(item => item.mimeType.startsWith("image/") ? <img className="message-media-image" key={item.id} src={item.url} alt={item.fileName}/> :
-      <div className="message-audio-card" key={item.id}><span>♫</span><div><strong>{item.fileName}</strong><small>Audio attachment · fictional media</small></div><audio controls preload="metadata" src={item.url}/></div>)}</>;
+    {message.media?.map(item => item.mimeType.startsWith("image/") ?
+      <figure className={item.kind === "sticker" ? "message-sticker" : "message-media-figure"} key={item.id}><img className="message-media-image" src={item.url} alt={item.fileName}/>{item.kind === "sticker" && <figcaption>Sticker · fictional asset</figcaption>}</figure> :
+      <div className="message-audio-card" key={item.id}><span>♫</span><div><strong>{item.fileName}</strong><small>Voice / audio attachment</small></div><audio controls preload="metadata" src={item.url}/></div>)}</>;
 }
+function Empty({loading, label="conversation"}:{loading:boolean;label?:string}) {
+  return <div className="renderer-empty">{loading ? "Loading "+label+"…" : "Nothing here yet. Add the first item below."}</div>;
+}
+
 function IMessageRenderer({title,messages,loading,actions}:Props) {
   return <div className="imessage-device">
     <div className="imessage-status"><span>9:41</span><span>●●● ▰</span></div>
     <header className="imessage-header"><div className="imessage-avatar">{title.slice(0,1).toUpperCase()}</div><strong>{title}</strong><small>iMessage · Fictional conversation</small></header>
     <div className="imessage-thread">
-      {loading && <div className="renderer-empty">Loading conversation…</div>}
-      {!loading && !messages.length && <div className="renderer-empty">Your conversation begins here.</div>}
+      {loading && <Empty loading label="messages"/>}
+      {!loading && !messages.length && <Empty loading={false}/>}
       {messages.map(message => <article className={"imessage-row "+message.direction} key={message.id}>
         <EditableBody message={message} actions={actions}/>
         <small>{message.author} · {new Date(message.createdAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</small>
         <MessageActions message={message} actions={actions}/>
       </article>)}
     </div>
-    <footer className="imessage-compose"><span>＋</span><span>iMessage</span><b>↑</b></footer>
-    <div className="device-home"/>
+    <footer className="imessage-compose"><span>＋</span><span>iMessage</span><b>↑</b></footer><div className="device-home"/>
   </div>;
 }
+
 function XRenderer({title,messages,loading,actions}:Props) {
   return <div className="x-device">
     <header className="x-topbar"><strong>𝕏</strong><span>{title}</span><MoreHorizontal size={18}/></header>
-    <div className="x-feed">
-      <div className="x-fiction-banner">SCYLLA · FICTIONAL MOCKUP</div>
-      {loading && <div className="renderer-empty">Loading posts…</div>}
-      {!loading && !messages.length && <div className="renderer-empty">Your first post will appear here.</div>}
+    <div className="x-feed"><div className="x-fiction-banner">SCYLLA · FICTIONAL MOCKUP</div>
+      {loading && <Empty loading label="posts"/>}{!loading && !messages.length && <Empty loading={false}/>}
       {messages.map((message,index) => <article className="x-post" key={message.id}>
         <div className="x-post-avatar">{message.author.slice(0,1).toUpperCase()}</div>
         <div className="x-post-content"><div className="x-post-meta"><strong>{message.author}</strong><span>@{message.author.toLowerCase().replace(/[^a-z0-9_]/g,"") || "fictional"}</span><span>· {index+1}m</span><MoreHorizontal size={16}/></div>
-          {message.body && <p>{message.body}</p>}
-          {message.media?.map(item => item.mimeType.startsWith("image/") ? <img className="x-media" key={item.id} src={item.url} alt={item.fileName}/> : <div className="x-audio" key={item.id}>♫ {item.fileName}</div>)}
+          <EditableBody message={message} actions={actions}/>
           <div className="x-engagement"><span><MessageCircle size={14}/> {index+2}</span><span><Repeat2 size={14}/> {index}</span><span><Heart size={14}/> {index*3+1}</span><span><Share2 size={14}/></span></div>
           <MessageActions message={message} actions={actions}/>
         </div>
       </article>)}
-    </div>
-    <footer className="x-compose-note">Posts are fictional and are not published to X.</footer>
+    </div><footer className="x-compose-note">Posts are fictional and are not published to X.</footer>
   </div>;
 }
-function SocialRenderer({platform,title,messages,loading,actions}:Props) {
-  const names:Record<string,string>={whatsapp:"WhatsApp",telegram:"Telegram",instagram:"Instagram",messenger:"Messenger",snapchat:"Snapchat",tinder:"Tinder"};
-  const label=names[platform] ?? "Social";
-  const className="social-device social-"+platform;
-  return <div className={className}>
-    <header className="social-header"><div className="social-avatar">{title.slice(0,1).toUpperCase()}</div><div><strong>{title}</strong><small>{label} · fictional account</small></div><MoreHorizontal size={17}/></header>
-    <div className="social-thread">
-      <div className="social-fiction-tag">FICTIONAL MOCKUP · NOT CONNECTED</div>
-      {loading && <div className="renderer-empty">Loading conversation…</div>}
-      {!loading && !messages.length && <div className="renderer-empty">Add a message to preview this layout.</div>}
-      {messages.map(message => <article className={"social-message "+message.direction} key={message.id}>
-        {platform==="instagram" && <div className="social-message-author">{message.author}</div>}
+
+function WhatsAppRenderer({title,messages,loading,actions}:Props) {
+  return <div className="wa-device">
+    <header className="wa-header"><div className="wa-back">‹</div><div className="wa-avatar">{title.slice(0,1).toUpperCase()}</div><div className="wa-contact"><strong>{title}</strong><small>online · fictional profile</small></div><Video size={18}/><Phone size={17}/><MoreHorizontal size={18}/></header>
+    <div className="wa-encryption">🔒 Messages are fictional and stored only in this project.</div>
+    <div className="wa-thread"><div className="wa-date">TODAY</div>
+      {loading && <Empty loading/>}{!loading && !messages.length && <Empty loading={false}/>}
+      {messages.map(message=><article className={"wa-row "+message.direction} key={message.id}>
         <EditableBody message={message} actions={actions}/>
-        <small>{message.author} · {new Date(message.createdAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</small>
+        <div className="wa-meta"><small>{message.author} · {new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small>{message.direction==="outgoing" && <CheckCheck size={13}/>}</div>
         <MessageActions message={message} actions={actions}/>
       </article>)}
-    </div>
-    <footer className="social-compose"><span>＋</span><span>Message…</span><Send size={16}/></footer>
+    </div><footer className="wa-compose"><Paperclip size={17}/><span>Message</span><Camera size={17}/><Send size={17}/></footer>
+    <div className="wa-disclosure">SCYLLA · WHATSAPP-STYLE FICTIONAL MOCKUP</div>
+  </div>;
+}
+
+function TelegramRenderer({title,messages,loading,actions}:Props) {
+  return <div className="tg-device">
+    <header className="tg-header"><span>‹</span><div className="tg-avatar">{title.slice(0,1).toUpperCase()}</div><div><strong>{title}</strong><small>last seen recently · fictional</small></div><Phone size={17}/><MoreHorizontal size={18}/></header>
+    <div className="tg-thread"><div className="tg-day">Today</div>
+      {loading && <Empty loading/>}{!loading && !messages.length && <Empty loading={false}/>}
+      {messages.map(message=><article className={"tg-row "+message.direction} key={message.id}>
+        <div className="tg-author">{message.author}</div><EditableBody message={message} actions={actions}/>
+        <div className="tg-meta">{new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}{message.direction==="outgoing" && <CheckCheck size={12}/>}</div>
+        <MessageActions message={message} actions={actions}/>
+      </article>)}
+    </div><footer className="tg-compose"><span>＋</span><span>Message</span><SmileIcon/><Send size={17}/></footer>
+    <div className="tg-disclosure">FICTIONAL TELEGRAM-STYLE PREVIEW · NOT CONNECTED</div>
+  </div>;
+}
+function SmileIcon(){return <span aria-hidden="true">☺</span>;}
+
+function InstagramRenderer({title,messages,loading,actions}:Props) {
+  return <div className="ig-device">
+    <header className="ig-header"><span>‹</span><div className="ig-ring"><div>{title.slice(0,1).toUpperCase()}</div></div><div><strong>{title}</strong><small>fictional account</small></div><Phone size={18}/><Video size={18}/></header>
+    <div className="ig-profile"><div className="ig-ring large"><div>{title.slice(0,1).toUpperCase()}</div></div><strong>{title}</strong><small>Instagram-style conversation</small><span>FICTIONAL PROFILE</span></div>
+    <div className="ig-thread">{loading && <Empty loading/>}{!loading && !messages.length && <Empty loading={false}/>}
+      {messages.map(message=><article className={"ig-row "+message.direction} key={message.id}><div className="ig-author">{message.direction==="incoming" && title}</div><EditableBody message={message} actions={actions}/><small>{new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small><MessageActions message={message} actions={actions}/></article>)}
+    </div><footer className="ig-compose"><Camera size={18}/><span>Message…</span><Heart size={18}/><ImagePlusIcon/></footer>
+    <div className="ig-disclosure">SCYLLA · FICTIONAL DM MOCKUP</div>
+  </div>;
+}
+function ImagePlusIcon(){return <span aria-hidden="true">▧</span>;}
+
+function MessengerRenderer({title,messages,loading,actions}:Props) {
+  return <div className="ms-device">
+    <header className="ms-header"><span>‹</span><div className="ms-avatar">{title.slice(0,1).toUpperCase()}</div><div><strong>{title}</strong><small>Active now · fictional</small></div><Phone size={18}/><Video size={18}/><Info size={18}/></header>
+    <div className="ms-thread"><div className="ms-disclosure">End-to-end style preview · fictional content</div>
+      {loading && <Empty loading/>}{!loading && !messages.length && <Empty loading={false}/>}
+      {messages.map(message=><article className={"ms-row "+message.direction} key={message.id}><EditableBody message={message} actions={actions}/><small>{message.author} · {new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small><MessageActions message={message} actions={actions}/></article>)}
+    </div><footer className="ms-compose"><span>＋</span><span>Aa</span><Heart size={18}/><Send size={17}/></footer>
+    <div className="ms-disclosure-bottom">FICTIONAL MESSENGER-STYLE PREVIEW</div>
+  </div>;
+}
+
+function SnapchatRenderer({title,messages,loading,actions}:Props) {
+  return <div className="snap-device">
+    <header className="snap-header"><span>‹</span><div className="snap-avatar">{title.slice(0,1).toUpperCase()}</div><div><strong>{title}</strong><small>fictional friend</small></div><Video size={18}/><Phone size={18}/></header>
+    <div className="snap-thread"><div className="snap-safety">Chat · Fictional mockup</div>
+      {loading && <Empty loading/>}{!loading && !messages.length && <Empty loading={false}/>}
+      {messages.map(message=><article className={"snap-row "+message.direction} key={message.id}><div className="snap-snap-label">{message.direction==="incoming"?"CHAT":"SENT"} · {message.author}</div><EditableBody message={message} actions={actions}/><small>{new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small><MessageActions message={message} actions={actions}/></article>)}
+    </div><footer className="snap-compose"><Camera size={20}/><span>Send a chat</span><span>🎤</span><SmileIcon/></footer>
+    <div className="snap-disclosure">SCYLLA · NOT CONNECTED TO SNAPCHAT</div>
+  </div>;
+}
+
+function TinderRenderer({title,messages,loading,actions}:Props) {
+  return <div className="td-device">
+    <header className="td-header"><span>‹</span><div className="td-brand">SCYLLA <Heart size={16}/></div><MoreHorizontal size={18}/></header>
+    <div className="td-profile"><div className="td-profile-art">{title.slice(0,1).toUpperCase()}</div><div><strong>{title}</strong><small>Fictional profile · mockup only</small></div></div>
+    <div className="td-match">IT'S A MATCH-STYLE PREVIEW</div>
+    <div className="td-thread">{loading && <Empty loading/>}{!loading && !messages.length && <Empty loading={false}/>}
+      {messages.map(message=><article className={"td-row "+message.direction} key={message.id}><EditableBody message={message} actions={actions}/><small>{message.author} · {new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small><MessageActions message={message} actions={actions}/></article>)}
+    </div><footer className="td-compose"><span>Message</span><Send size={17}/></footer>
+    <div className="td-disclosure">FICTIONAL DATING-APP CONVERSATION · NO REAL MATCHES</div>
   </div>;
 }
 
 function StoryRenderer({title,messages,loading,actions}:Props) {
   const latest=messages[messages.length-1];
   const image=latest?.media?.find(item=>item.mimeType.startsWith("image/"));
-  return <div className="story-device">
-    <div className="story-progress"><i/></div>
+  return <div className="story-device"><div className="story-progress"><i/></div>
     <header><div className="social-avatar">{title.slice(0,1).toUpperCase()}</div><strong>{title}</strong><span>· 2h</span><MoreHorizontal size={17}/></header>
-    <div className="story-stage">
-      {image && <img src={image.url} alt={image.fileName}/>}
-      <div className="story-copy">{latest?.body || "Your story begins here."}</div>
-      <span className="story-disclosure">SCYLLA · FICTIONAL STORY</span>
-    </div>
-    <footer>Reply to story… <span>♡</span></footer>
-    {latest && <div className="story-actions"><MessageActions message={latest} actions={actions}/></div>}
+    <div className="story-stage">{image && <img src={image.url} alt={image.fileName}/>}<div className="story-copy">{latest?.body || "Your story begins here."}</div><span className="story-disclosure">SCYLLA · FICTIONAL STORY</span></div>
+    <footer>Reply to story… <span>♡</span></footer>{latest && <div className="story-actions"><MessageActions message={latest} actions={actions}/></div>}
     {loading && <div className="story-loading">Loading story…</div>}
   </div>;
 }
 function NotificationRenderer({title,messages,loading,actions}:Props) {
-  return <div className="notification-device">
-    <div className="notification-wallpaper"><div className="notification-clock">9:41</div><div className="notification-date">Monday, December 14</div></div>
-    <div className="notification-stack">
-      <div className="notification-disclosure">FICTIONAL NOTIFICATION MOCKUP</div>
-      {loading && <div className="renderer-empty">Loading notifications…</div>}
-      {!loading && !messages.length && <div className="renderer-empty">No notifications yet.</div>}
-      {messages.map((message,index)=><article className="notification-card" key={message.id}>
-        <div className="notification-app-icon">{title.slice(0,1).toUpperCase()}</div>
-        <div className="notification-copy"><div><strong>{title}</strong><small>{index+1}m ago</small></div><p>{message.body}</p><span>{message.author}</span></div>
-        <MessageActions message={message} actions={actions}/>
-      </article>)}
-    </div>
-    <footer>SCYLLA · Notifications are fictional and are not sent to any device.</footer>
+  return <div className="notification-device"><div className="notification-wallpaper"><div className="notification-clock">9:41</div><div className="notification-date">{new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</div></div>
+    <div className="notification-stack"><div className="notification-disclosure">FICTIONAL NOTIFICATION MOCKUP</div>
+      {loading && <Empty loading label="notifications"/>}{!loading && !messages.length && <Empty loading={false}/>}
+      {messages.map((message,index)=><article className="notification-card" key={message.id}><div className="notification-app-icon">{title.slice(0,1).toUpperCase()}</div>
+        <div className="notification-copy"><div><strong>{title}</strong><small>{index+1}m ago</small></div><p>{message.body}</p><span>{message.author}</span></div><MessageActions message={message} actions={actions}/></article>)}
+    </div><footer>SCYLLA · Notifications are fictional and are not sent to any device.</footer>
   </div>;
 }
 
 export default function PlatformRenderer(props:Props) {
-  if (props.platform === "imessage") return <IMessageRenderer {...props}/>;
-  if (props.platform === "x") return <XRenderer {...props}/>;
-  if (props.platform === "instagram_story") return <StoryRenderer {...props}/>;
-  if (props.platform === "notification") return <NotificationRenderer {...props}/>;
-  return <SocialRenderer {...props}/>;
+  switch(props.platform) {
+    case "imessage": return <IMessageRenderer {...props}/>;
+    case "x": return <XRenderer {...props}/>;
+    case "whatsapp": return <WhatsAppRenderer {...props}/>;
+    case "telegram": return <TelegramRenderer {...props}/>;
+    case "instagram": return <InstagramRenderer {...props}/>;
+    case "messenger": return <MessengerRenderer {...props}/>;
+    case "snapchat": return <SnapchatRenderer {...props}/>;
+    case "tinder": return <TinderRenderer {...props}/>;
+    case "instagram_story": return <StoryRenderer {...props}/>;
+    case "notification": return <NotificationRenderer {...props}/>;
+    default: return <IMessageRenderer {...props}/>;
+  }
 }

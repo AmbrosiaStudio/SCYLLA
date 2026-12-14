@@ -1,44 +1,57 @@
 $ErrorActionPreference = "Stop"
 
-function Find-ScyllaExecutable {
-    $uninstallRoots = @(
+function Get-ScyllaRegistryEntries {
+    $keys = @(
         "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*",
         "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*",
         "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*"
     )
-    $entries = Get-ItemProperty -Path $uninstallRoots -ErrorAction SilentlyContinue |
-        Where-Object { $_.DisplayName -like "*SCYLLA*" }
+    foreach ($key in $keys) {
+        Get-ItemProperty $key -ErrorAction SilentlyContinue |
+            Where-Object { $_.DisplayName -and $_.DisplayName -match "^SCYLLA" }
+    }
+}
+
+function Find-ScyllaExecutable {
+    $entries = @(Get-ScyllaRegistryEntries)
     foreach ($entry in $entries) {
-        if ($entry.DisplayIcon) {
-            $iconPath = ($entry.DisplayIcon -replace ",\d+$", "").Trim('"')
-            if (Test-Path $iconPath -PathType Leaf) { return Get-Item $iconPath }
-        }
-        if ($entry.InstallLocation) {
+        if ($entry.InstallLocation -and (Test-Path $entry.InstallLocation)) {
             foreach ($name in @("scylla.exe", "SCYLLA.exe")) {
                 $candidate = Join-Path $entry.InstallLocation $name
                 if (Test-Path $candidate -PathType Leaf) { return Get-Item $candidate }
             }
+            $nested = Get-ChildItem -Path $entry.InstallLocation -Filter "scylla.exe" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($nested) { return $nested }
+        }
+        if ($entry.DisplayIcon) {
+            $iconPath = ($entry.DisplayIcon -replace '^"([^"]+)".*$', '$1')
+            if (Test-Path $iconPath -PathType Leaf) { return Get-Item $iconPath }
         }
     }
-    $candidates = @(
-        (Join-Path $env:ProgramFiles "SCYLLA/scylla.exe"),
-        (Join-Path $env:LOCALAPPDATA "Programs/SCYLLA/scylla.exe"),
-        (Join-Path $env:LOCALAPPDATA "SCYLLA/scylla.exe"),
-        (Join-Path $env:ProgramFiles "SCYLLA/SCYLLA.exe"),
-        (Join-Path $env:LOCALAPPDATA "Programs/SCYLLA/SCYLLA.exe")
-    )
-    foreach ($candidate in $candidates) {
-        if (Test-Path $candidate -PathType Leaf) { return Get-Item $candidate }
+
+    $roots = @(
+        $env:ProgramFiles,
+        ${env:ProgramFiles(x86)},
+        (Join-Path $env:LOCALAPPDATA "Programs"),
+        (Join-Path $env:LOCALAPPDATA "SCYLLA")
+    ) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -Unique
+
+    foreach ($root in $roots) {
+        $match = Get-ChildItem -Path $root -Filter "scylla.exe" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($match) { return $match }
     }
-    throw "SCYLLA.exe was not found. Installed app registry entries: $($entries.Count)."
+
+    $registered = $entries | ForEach-Object { $_.InstallLocation } | Where-Object { $_ }
+    throw "scylla.exe was not found. Registered install locations: $($registered -join '; ')"
 }
 
 function Test-InstalledApp {
     param([System.IO.FileInfo]$Executable)
+    Write-Host "Launching installed app: $($Executable.FullName)"
     $process = Start-Process -FilePath $Executable.FullName -PassThru
-    Start-Sleep -Seconds 5
+    Start-Sleep -Seconds 8
     $process.Refresh()
-    if ($process.HasExited) { throw "SCYLLA exited during the Windows launch smoke test." }
+    if ($process.HasExited) { throw "SCYLLA exited during the Windows launch smoke test (code $($process.ExitCode))." }
     Stop-Process -Id $process.Id -Force
 }
 
@@ -51,8 +64,9 @@ $msiInstall = Start-Process -FilePath "msiexec.exe" -ArgumentList ('/i "{0}" /qn
 if ($msiInstall.ExitCode -notin @(0, 3010)) { throw "MSI installation failed with exit code $($msiInstall.ExitCode)." }
 $app = Find-ScyllaExecutable
 Test-InstalledApp -Executable $app
+
 $db = Join-Path $env:APPDATA "studio.ambrosia.scylla/scylla.sqlite3"
-if (-not (Test-Path $db)) { throw "The app did not create its local SQLite database on first launch. Expected: $db" }
+if (-not (Test-Path $db)) { throw "The app did not create its local SQLite database on first launch: $db" }
 
 $msiUninstall = Start-Process -FilePath "msiexec.exe" -ArgumentList ('/x "{0}" /qn /norestart' -f $msi.FullName) -Wait -PassThru
 if ($msiUninstall.ExitCode -notin @(0, 3010)) { throw "MSI uninstall failed with exit code $($msiUninstall.ExitCode)." }
@@ -62,9 +76,11 @@ $nsisInstall = Start-Process -FilePath $nsis.FullName -ArgumentList "/S" -Wait -
 if ($nsisInstall.ExitCode -ne 0) { throw "NSIS installation failed with exit code $($nsisInstall.ExitCode)." }
 $app = Find-ScyllaExecutable
 Test-InstalledApp -Executable $app
-$uninstaller = Join-Path $app.DirectoryName "uninstall.exe"
-if (-not (Test-Path $uninstaller)) { throw "NSIS uninstaller was not installed beside the application." }
-$nsisUninstall = Start-Process -FilePath $uninstaller -ArgumentList "/S" -Wait -PassThru
+
+$uninstaller = Get-ChildItem -Path $app.DirectoryName -Filter "uninstall*.exe" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+if (-not $uninstaller) { throw "NSIS uninstaller was not found beside $($app.FullName)." }
+$nsisUninstall = Start-Process -FilePath $uninstaller.FullName -ArgumentList "/S" -Wait -PassThru
 if ($nsisUninstall.ExitCode -ne 0) { throw "NSIS uninstall failed with exit code $($nsisUninstall.ExitCode)." }
 if (-not (Test-Path $db)) { throw "NSIS uninstall removed the user's local project database." }
+
 Write-Host "MSI and NSIS install/launch/uninstall smoke tests passed. Local database was preserved."
