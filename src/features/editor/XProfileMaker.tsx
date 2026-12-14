@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import {invoke} from "@tauri-apps/api/core";
-import {BadgeCheck,Download,ImagePlus,Plus,Save,Trash2,Upload,X} from "lucide-react";
+import {BadgeCheck,Download,Plus,Save,Trash2,Upload,X} from "lucide-react";
 type Post={id:string;text:string;date:string;replies:string;reposts:string;likes:string};
 type Profile={displayName:string;handle:string;bio:string;location:string;website:string;joined:string;followers:string;following:string;verified:boolean;avatar:string;banner:string;posts:Post[]};
 type Project={id:string;name:string};
@@ -17,7 +17,7 @@ async function exportPng(p:Profile){const c=document.createElement("canvas"),sca
 export default function XProfileMaker({project}:{project:Project}){
  const [p,setP]=useState<Profile>(empty),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const avatar=useRef<HTMLInputElement>(null),banner=useRef<HTMLInputElement>(null);
- const set=<K extends keyof Profile>(k:K,v:Profile[K])=>setP(old=>({...old,[k]:v}));
+ const set=<K extends keyof Profile,>(k:K,v:Profile[K])=>setP(old=>({...old,[k]:v}));
  const reload=useCallback(async()=>{setLoading(true);try{const raw=await invoke<string|null>("get_x_profile",{projectId:project.id});if(raw){const v=JSON.parse(raw) as Partial<Profile>;setP({...empty,...v,posts:Array.isArray(v.posts)?v.posts:empty.posts});}else setP(empty);setError("");}catch(e){setError(String(e));}finally{setLoading(false);}},[project.id]);
  useEffect(()=>{void reload();},[reload]);
  async function save(){setSaving(true);setError("");try{const json=JSON.stringify(p);if(new Blob([json]).size>10*1024*1024)throw Error("Profile data exceeds 10 MB. Reduce image sizes.");await invoke("save_x_profile",{projectId:project.id,profileJson:json});setNotice("Saved in this project's local SQLite database.");}catch(e){setError(String(e));}finally{setSaving(false);}}
