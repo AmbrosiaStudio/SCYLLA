@@ -37,7 +37,7 @@ function header(ctx:CanvasRenderingContext2D,title:string,platform:string,width:
   const c=colors[platform]; rounded(ctx,0,0,width,150,0,c.surface);
   ctx.fillStyle=c.ink; ctx.font="700 34px Segoe UI, Arial"; ctx.fillText(title,92,76);
   ctx.fillStyle=c.muted; ctx.font="20px Segoe UI, Arial";
-  ctx.fillText(platform==="x"?"Posts · Fictional account":"FICTIONAL CONVERSATION · SCYLLA",92,112);
+  ctx.fillText(platform==="x"?"Direct Messages · Fictional conversation":"FICTIONAL CONVERSATION · SCYLLA",92,112);
   rounded(ctx,38,44,38,38,19,platform==="snapchat"?"#ffdf00":c.outgoing);
   ctx.fillStyle=platform==="snapchat"?"#111":"#fff"; ctx.font="700 19px Segoe UI, Arial"; ctx.textAlign="center"; ctx.fillText(title.slice(0,1).toUpperCase(),57,70); ctx.textAlign="left";
 }
@@ -90,17 +90,6 @@ export async function renderPlatformExport(options:PlatformExportOptions):Promis
     const bubbleWidth=Math.min(contentWidth,Math.max(260,maxText+64));
     const x=isOut?width-90-bubbleWidth:90;
     const h=Math.max(112,textHeight+72);
-    if(options.platform==="x") {
-      ctx.fillStyle=c.ink; ctx.font="700 22px Segoe UI, Arial"; ctx.fillText(message.author+"  ·  @"+message.author.toLowerCase().replace(/[^a-z0-9_]/g,""),90,y+32);
-      ctx.fillStyle=c.ink; ctx.font="500 27px Segoe UI, Arial";
-      wrapped.forEach((line,i)=>ctx.fillText(line,90,y+78+i*38));
-      ctx.fillStyle=c.muted; ctx.font="18px Segoe UI, Arial";
-      ctx.fillText("♡  "+(index*7+3)+"     ↻  "+(index+1)+"     ◯  Reply",90,y+h+2);
-      const mediaOffset=drawAttachments(ctx,message,options.loaded,90,y+h+34,contentWidth,c.ink);
-      ctx.fillStyle="#2f3336";ctx.fillRect(60,y+h+mediaOffset+25,width-120,1);
-      y+=h+mediaOffset+58;
-      continue;
-    }
     if(options.platform==="instagram") {
       rounded(ctx,x,y,bubbleWidth,h,28,isOut?"#b64c9a":c.incoming);
       if(isOut) { const g=ctx.createLinearGradient(x,y,x+bubbleWidth,y+h);g.addColorStop(0,"#833ab4");g.addColorStop(1,"#e1306c");rounded(ctx,x,y,bubbleWidth,h,28,g as unknown as string); }
