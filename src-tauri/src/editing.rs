@@ -1,4 +1,4 @@
-use rusqlite::{params, OptionalExtension};
+use rusqlite::params;
 use crate::{history, projects::Message, AppState};
 
 #[tauri::command]

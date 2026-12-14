@@ -19,22 +19,22 @@ $bundle = Join-Path $PWD "src-tauri/target/release/bundle"
 $msi = Get-ChildItem (Join-Path $bundle "msi") -Filter "*.msi" -File | Select-Object -First 1
 $nsis = Get-ChildItem (Join-Path $bundle "nsis") -Filter "*.exe" -File | Select-Object -First 1
 if (-not $msi -or -not $nsis) { throw "Both MSI and NSIS installers must be present." }
-& msiexec.exe /i $msi.FullName /qn /norestart
-if ($LASTEXITCODE -notin @(0, 3010)) { throw "MSI installation failed with exit code $LASTEXITCODE." }
+$msiInstall = Start-Process -FilePath "msiexec.exe" -ArgumentList ('/i "{0}" /qn /norestart' -f $msi.FullName) -Wait -PassThru
+if ($msiInstall.ExitCode -notin @(0, 3010)) { throw "MSI installation failed with exit code $($msiInstall.ExitCode)." }
 $app = Find-ScyllaExecutable
 Test-InstalledApp -Executable $app
 $db = Join-Path $env:APPDATA "studio.ambrosia.scylla/scylla.sqlite3"
 if (-not (Test-Path $db)) { throw "The app did not create its local SQLite database on first launch." }
-& msiexec.exe /x $msi.FullName /qn /norestart
-if ($LASTEXITCODE -notin @(0, 3010)) { throw "MSI uninstall failed with exit code $LASTEXITCODE." }
+$msiUninstall = Start-Process -FilePath "msiexec.exe" -ArgumentList ('/x "{0}" /qn /norestart' -f $msi.FullName) -Wait -PassThru
+if ($msiUninstall.ExitCode -notin @(0, 3010)) { throw "MSI uninstall failed with exit code $($msiUninstall.ExitCode)." }
 if (-not (Test-Path $db)) { throw "Uninstall removed the user's local project database." }
-& $nsis.FullName /S
-if ($LASTEXITCODE -ne 0) { throw "NSIS installation failed with exit code $LASTEXITCODE." }
+$nsisInstall = Start-Process -FilePath $nsis.FullName -ArgumentList "/S" -Wait -PassThru
+if ($nsisInstall.ExitCode -ne 0) { throw "NSIS installation failed with exit code $($nsisInstall.ExitCode)." }
 $app = Find-ScyllaExecutable
 Test-InstalledApp -Executable $app
 $uninstaller = Join-Path $app.DirectoryName "uninstall.exe"
 if (-not (Test-Path $uninstaller)) { throw "NSIS uninstaller was not installed beside the application." }
-& $uninstaller /S
-if ($LASTEXITCODE -ne 0) { throw "NSIS uninstall failed with exit code $LASTEXITCODE." }
+$nsisUninstall = Start-Process -FilePath $uninstaller -ArgumentList "/S" -Wait -PassThru
+if ($nsisUninstall.ExitCode -ne 0) { throw "NSIS uninstall failed with exit code $($nsisUninstall.ExitCode)." }
 if (-not (Test-Path $db)) { throw "NSIS uninstall removed the user's local project database." }
 Write-Host "MSI and NSIS install/launch/uninstall smoke tests passed. Local database was preserved."

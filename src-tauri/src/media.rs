@@ -89,7 +89,7 @@ pub fn save_media(
     let safe_name: String = file_name.chars().filter(|c| !c.is_control() && *c != '/' && *c != '\\').take(120).collect();
     if safe_name.trim().is_empty() { return Err("A valid file name is required.".into()); }
 
-    let mut connection = state.database.lock().map_err(|_| "Database lock poisoned".to_string())?;
+    let connection = state.database.lock().map_err(|_| "Database lock poisoned".to_string())?;
     let valid: bool = connection.query_row(
         "SELECT EXISTS(SELECT 1 FROM messages WHERE id = ?1 AND project_id = ?2 AND conversation_id = ?3)",
         params![message_id, project_id, conversation_id], |row| row.get(0)
