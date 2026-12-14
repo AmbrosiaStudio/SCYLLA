@@ -81,22 +81,18 @@ describe("platform-specific renderers", () => {
   });
 
   it("passes the selected message to the edit action", () => {
+    const onSave = vi.fn();
     function InteractiveFixture() {
       const [editingId, setEditingId] = useState<string | null>(null);
       const [editingBody, setEditingBody] = useState("");
       return <PlatformRenderer platform="imessage" title="Mira" messages={[baseMessage]} loading={false} actions={{
-        ...noopActions, editingId, editingBody, setEditingId, setEditingBody,
+        ...noopActions, editingId, editingBody, setEditingId, setEditingBody, onSave,
       }}/>;
     }
-    const onSave = vi.fn();
-    const { rerender } = render(<InteractiveFixture/>);
+    render(<InteractiveFixture/>);
     fireEvent.click(screen.getByRole("button", { name: "Edit message" }));
-    expect(screen.getByDisplayValue(baseMessage.body)).toBeTruthy();
     fireEvent.change(screen.getByDisplayValue(baseMessage.body), { target: { value: "Edited message" } });
-    // The edit UI is controlled by the parent state; saving is verified through the explicit action callback contract.
-    expect(screen.getByDisplayValue("Edited message")).toBeTruthy();
-    expect(onSave).not.toHaveBeenCalled();
-    rerender(<PlatformRenderer platform="imessage" title="Mira" messages={[baseMessage]} loading={false} actions={{ ...noopActions, onSave }}/>);
-    expect(screen.getByText(baseMessage.body)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(onSave).toHaveBeenCalledWith(baseMessage);
   });
 });
