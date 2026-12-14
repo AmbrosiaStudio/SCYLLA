@@ -19,11 +19,19 @@ type HistoryStatus = { canUndo: boolean; canRedo: boolean; cursor: number; lates
 type MessageRevision = { id: string; messageId: string; body: string; author: string; direction: string; operation: string; createdAt: string };
 type Props = { project: Project; onBack: () => void };
 const platforms = [
-  { value: "imessage", label: "iMessage" }, { value: "x", label: "X" },
-  { value: "whatsapp", label: "WhatsApp" }, { value: "telegram", label: "Telegram" },
-  { value: "instagram", label: "Instagram" }, { value: "messenger", label: "Messenger" },
-  { value: "snapchat", label: "Snapchat" }, { value: "tinder", label: "Tinder" }, { value: "instagram_story", label: "Instagram Story" }, { value: "notification", label: "Notification" },
+  { value: "imessage", label: "iMessage · iOS" },
+  { value: "x_ios", label: "X · iOS" }, { value: "x_android", label: "X · Android" },
+  { value: "whatsapp_ios", label: "WhatsApp · iOS" }, { value: "whatsapp_android", label: "WhatsApp · Android" },
+  { value: "telegram_ios", label: "Telegram · iOS" }, { value: "telegram_android", label: "Telegram · Android" },
+  { value: "instagram_ios", label: "Instagram · iOS" }, { value: "instagram_android", label: "Instagram · Android" },
+  { value: "messenger_ios", label: "Messenger · iOS" }, { value: "messenger_android", label: "Messenger · Android" },
+  { value: "snapchat_ios", label: "Snapchat · iOS" }, { value: "snapchat_android", label: "Snapchat · Android" },
+  { value: "tinder", label: "Tinder · iOS-style" }, { value: "instagram_story", label: "Instagram Story · iOS-style" }, { value: "notification", label: "Notification · iOS-style" },
 ];
+function platformDisplayName(value: string) {
+  return platforms.find((item) => item.value === value)?.label
+    ?? (platforms.find((item) => item.value === value.replace(/_(ios|android)$/, ""))?.label ?? value);
+}
 
 export default function Editor({ project, onBack }: Props) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -296,7 +304,7 @@ export default function Editor({ project, onBack }: Props) {
     }
   }
 
-  const platformLabel = platforms.find((item) => item.value === activeConversation?.platform)?.label ?? "iMessage";
+  const platformLabel = platformDisplayName(activeConversation?.platform ?? "imessage");
   const renderedMessages = messages.map((message) => ({ ...message, media: mediaByMessage[message.id] ?? [] }));
 
   return (
@@ -311,7 +319,7 @@ export default function Editor({ project, onBack }: Props) {
           <div className="panel-heading"><span>STORY STRUCTURE</span><button className="icon-button tiny" aria-label="More"><MoreHorizontal size={16}/></button></div>
           <div className="workspace-list-heading"><span>CONVERSATIONS</span><button className="icon-button tiny" aria-label="Add conversation" onClick={() => setShowConversationForm((v) => !v)}><Plus size={15}/></button></div>
           {conversations.map((item) => <button key={item.id} className={activeConversation?.id === item.id ? "conversation-list-item active" : "conversation-list-item"} onClick={() => void selectConversation(item)}>
-            <MessageSquare size={15}/><span><strong>{item.title}</strong><small>{platforms.find((p) => p.value === item.platform)?.label ?? item.platform}</small></span>
+            <MessageSquare size={15}/><span><strong>{item.title}</strong><small>{platformDisplayName(item.platform)}</small></span>
           </button>)}
           {showConversationForm && <form className="inline-create-form" onSubmit={createConversation}>
             <label>Conversation name<input autoFocus maxLength={120} value={conversationTitle} onChange={(e) => setConversationTitle(e.target.value)} placeholder="e.g. Group chat"/></label>
