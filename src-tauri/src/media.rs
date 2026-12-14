@@ -1,3 +1,4 @@
+use base64::Engine;
 use rusqlite::{params, Connection};
 use serde::Serialize;
 use std::{fs, path::PathBuf};
@@ -133,7 +134,7 @@ pub fn list_media(state: State<'_, AppState>, conversation_id: String) -> Result
 }
 
 #[tauri::command]
-pub fn read_media(state: State<'_, AppState>, asset_id: String) -> Result<Vec<u8>, String> {
+pub fn read_media(state: State<'_, AppState>, asset_id: String) -> Result<String, String> {
     let connection = state.database.lock().map_err(|_| "Database lock poisoned".to_string())?;
     let storage_name: String = connection.query_row(
         "SELECT storage_name FROM media_assets WHERE id = ?1", [&asset_id], |row| row.get(0)
@@ -141,7 +142,8 @@ pub fn read_media(state: State<'_, AppState>, asset_id: String) -> Result<Vec<u8
     if storage_name.contains('/') || storage_name.contains('\\') || storage_name.contains("..") {
         return Err("Invalid media storage reference.".into());
     }
-    fs::read(state.media_dir.join(storage_name)).map_err(|error| error.to_string())
+    let bytes = fs::read(state.media_dir.join(storage_name)).map_err(|error| error.to_string())?;
+    Ok(base64::engine::general_purpose::STANDARD.encode(bytes))
 }
 
 #[cfg(test)]

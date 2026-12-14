@@ -3,7 +3,7 @@ import type { FormEvent, KeyboardEvent } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import {
   ArrowLeft, ChevronDown, ImagePlus, MoreHorizontal, Paperclip, Send,
-  Smile, Plus, Pencil, Trash2, Check, X, MessageSquare, Undo2, Redo2, Download,
+  Smile, Plus, X, MessageSquare, Undo2, Redo2, Download,
 } from "lucide-react";
 import PlatformRenderer from "./PlatformRenderer";
 import { downloadBlob, renderConversationImage } from "./export";
@@ -116,8 +116,11 @@ export default function Editor({ project, onBack }: Props) {
     const next: Record<string, MessageMedia[]> = {};
     const urls: string[] = [];
     for (const asset of assets) {
-      const bytes = await invoke<number[]>("read_media", { assetId: asset.id });
-      const blob = new Blob([new Uint8Array(bytes).buffer as ArrayBuffer], { type: asset.mimeType });
+      const encoded = await invoke<string>("read_media", { assetId: asset.id });
+      const binary = atob(encoded);
+      const decoded = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index += 1) decoded[index] = binary.charCodeAt(index);
+      const blob = new Blob([decoded.buffer as ArrayBuffer], { type: asset.mimeType });
       const url = URL.createObjectURL(blob);
       urls.push(url);
       (next[asset.messageId] ??= []).push({ id: asset.id, url, mimeType: asset.mimeType, fileName: asset.fileName });

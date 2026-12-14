@@ -43,7 +43,7 @@ function IMessageRenderer({title,messages,loading,actions}:Props) {
 }
 function XRenderer({title,messages,loading,actions}:Props) {
   return <div className="x-device">
-    <header className="x-topbar"><strong>𝕏</strong><span>Post</span><MoreHorizontal size={18}/></header>
+    <header className="x-topbar"><strong>𝕏</strong><span>{title}</span><MoreHorizontal size={18}/></header>
     <div className="x-feed">
       <div className="x-fiction-banner">SCYLLA · FICTIONAL MOCKUP</div>
       {loading && <div className="renderer-empty">Loading posts…</div>}
