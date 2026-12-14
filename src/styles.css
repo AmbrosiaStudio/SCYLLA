@@ -120,3 +120,15 @@
 .td-thread{flex:1;min-height:0;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}.td-row{border:1px solid #eee;box-shadow:0 2px 6px #0000000a;border-radius:16px}.td-row.outgoing{background:#fff0f2;border-color:#ffe0e6}
 .td-compose{border:1px solid #eee;border-radius:25px;margin:9px 13px;height:42px;flex-basis:42px;color:#fd5068}.td-compose span{flex:1;color:#999;font-size:10px}
 @media(max-width:700px){.wa-device,.tg-device,.ig-device,.ms-device,.snap-device,.td-device{width:100%;height:100%;min-height:390px;border-radius:16px}}
+
+/* Keep message actions discoverable on hover and keyboard focus for every platform. */
+.imessage-row:hover .message-actions,.imessage-row:focus-within .message-actions,
+.x-post:hover .message-actions,.x-post:focus-within .message-actions,
+.wa-row:hover .message-actions,.wa-row:focus-within .message-actions,
+.tg-row:hover .message-actions,.tg-row:focus-within .message-actions,
+.ig-row:hover .message-actions,.ig-row:focus-within .message-actions,
+.ms-row:hover .message-actions,.ms-row:focus-within .message-actions,
+.snap-row:hover .message-actions,.snap-row:focus-within .message-actions,
+.td-row:hover .message-actions,.td-row:focus-within .message-actions,
+.story-actions .message-actions{opacity:1}
+.message-actions button:focus-visible,.message-edit-inline button:focus-visible{outline:2px solid #8e78dc;outline-offset:2px}

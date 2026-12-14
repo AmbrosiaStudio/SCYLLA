@@ -380,8 +380,8 @@ export default function Editor({ project, onBack }: Props) {
           <div className="panel-heading"><span>PROPERTIES</span><button className="icon-button tiny" aria-label="Collapse properties"><ChevronDown size={15}/></button></div>
           <div className="property-section"><span className="property-label">PROJECT</span><strong>{project.name}</strong><small>Local project</small></div>
           <div className="property-section"><span className="property-label">CONVERSATION</span><strong>{activeConversation?.title ?? "—"}</strong><small>{messages.length} messages · {characters.length} characters</small></div>
-          <div className="property-section"><span className="property-label">FORMAT</span><strong>{platformLabel}</strong><small>Platform-specific renderer is being built separately.</small></div>
-          <div className="property-section"><span className="property-label">EXPORT</span><button className="property-disabled" disabled>Export image <span>In progress</span></button></div>
+          <div className="property-section"><span className="property-label">FORMAT</span><strong>{platformLabel}</strong><small>Independent platform-inspired layout preview.</small></div>
+          <div className="property-section"><span className="property-label">EXPORT</span><strong>PNG · JPG</strong><small>2× image export is available in the toolbar above.</small></div>
           <div className="panel-bottom-note">Choose a message to edit it. Every edit and deletion keeps a revision record.</div>
         </aside>
       </div>

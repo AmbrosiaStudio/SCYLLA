@@ -24,9 +24,9 @@ This is an execution checklist, not a claim that the listed work is already impl
 
 ## Phase 2 — Editing system
 - [x] Direct message editing and deletion.
-- [x] Session-scoped undo/redo and Ctrl+Z/Ctrl+Y shortcuts.
+- [x] Persistent undo/redo across restarts and Ctrl+Z/Ctrl+Y shortcuts.
 - [x] Database revision records for message edits/deletions.
-- [x] Persistent undo/redo across restarts and a visible message revision log.
+- [x] Visible message revision log with previous message content.
 - [ ] Selectable canvas elements, reorder, reactions and delivery states.
 - [ ] Keyboard navigation, multi-select, context menus and full accessibility review.
 
@@ -53,9 +53,11 @@ This is an execution checklist, not a claim that the listed work is already impl
 
 ## Phase 6 — Windows delivery
 - [x] Windows CI packaging job for MSI and NSIS/EXE artifacts.
-- [ ] Verify generated artifacts and installer signatures/checksums.
-- [ ] Install, launch, update, uninstall and data-retention smoke tests on clean Windows VM (first installer build succeeded; install-path discovery test exposed a failure and is being corrected).
-- [ ] Release notes, rollback instructions and final manual acceptance.
+- [x] Verify MSI/EXE artifacts exist and generate SHA-256 checksums in CI.
+- [x] Install, launch, uninstall and data-retention smoke tests on a clean GitHub-hosted Windows runner.
+- [ ] Authenticode signing and in-place update/upgrade tests.
+- [x] Version 0.1.0 test release notes and installation/rollback guidance.
+- [ ] Full screenshot regression and human visual acceptance on multiple Windows DPI settings.
 
 ## Release gate
 A release is not ready until all applicable checklist items are complete, CI is green, both installer formats are generated, and a clean Windows VM smoke test passes. Compilation alone is not a release test.
