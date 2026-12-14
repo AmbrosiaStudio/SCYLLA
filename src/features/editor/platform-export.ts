@@ -97,7 +97,7 @@ export async function renderPlatformExport(options:PlatformExportOptions):Promis
       ctx.fillStyle=c.muted; ctx.font="18px Segoe UI, Arial";
       ctx.fillText("♡  "+(index*7+3)+"     ↻  "+(index+1)+"     ◯  Reply",90,y+h+2);
       const mediaOffset=drawAttachments(ctx,message,options.loaded,90,y+h+34,contentWidth,c.ink);
-      ctx.strokeStyle="#2f3336";ctx.beginPath();ctx.moveTo(60,y+h+mediaOffset+25);ctx.lineTo(width-60,y+h+mediaOffset+25);ctx.stroke();
+      ctx.fillStyle="#2f3336";ctx.fillRect(60,y+h+mediaOffset+25,width-120,1);
       y+=h+mediaOffset+58;
       continue;
     }
