@@ -132,3 +132,67 @@
 .td-row:hover .message-actions,.td-row:focus-within .message-actions,
 .story-actions .message-actions{opacity:1}
 .message-actions button:focus-visible,.message-edit-inline button:focus-visible{outline:2px solid #8e78dc;outline-offset:2px}
+
+/* High-fidelity platform treatments: each device keeps its own visual grammar. */
+.platform-canvas{align-items:center;justify-content:center;overflow:auto;min-width:0}
+.imessage-device,.x-device,.wa-device,.tg-device,.ig-device,.ms-device,.snap-device{isolation:isolate;contain:layout paint}
+.imessage-device{background:#f5f5fa;color:#15161a;border:1px solid #343943;box-shadow:0 28px 80px #0009}
+.imessage-status{height:28px;flex:0 0 28px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;font-size:9px;font-weight:700;background:#f5f5fa}
+.imessage-header{padding:9px 14px 12px;display:grid;justify-items:center;gap:4px;background:#f5f5fa;border-bottom:1px solid #e6e6ec}
+.imessage-avatar{width:37px;height:37px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#c7d7e9,#8b9bb1);color:#fff;font-size:13px;font-weight:700}
+.imessage-header strong{font-size:11px}.imessage-header small{font-size:8px;color:#8b8d95}
+.imessage-thread{flex:1;min-height:0;overflow:auto;padding:17px 13px 22px;display:flex;flex-direction:column;gap:11px;background:#f5f5fa}
+.imessage-row{position:relative;max-width:84%;display:flex;flex-direction:column;gap:4px}
+.imessage-row.incoming{align-self:flex-start;align-items:flex-start}.imessage-row.outgoing{align-self:flex-end;align-items:flex-end}
+.imessage-row .message-bubble{padding:9px 13px;border-radius:19px;font-size:11px;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere}
+.imessage-row.incoming .message-bubble{background:#e5e5ea;color:#15161a;border-bottom-left-radius:5px}
+.imessage-row.outgoing .message-bubble{background:#1687f8;color:#fff;border-bottom-right-radius:5px}
+.imessage-row>small{font-size:7px;color:#8b8d95}
+.imessage-compose{height:49px;flex:0 0 49px;display:flex;align-items:center;gap:10px;padding:0 12px;background:#f5f5fa;border-top:1px solid #e5e5ea;color:#1687f8}
+.imessage-compose span:nth-child(2){flex:1;border:1px solid #d6d7de;border-radius:20px;padding:8px 12px;color:#92949d;font-size:9px;background:#fff}
+.imessage-compose b{font-size:15px}.device-home{height:10px;display:grid;place-items:center;background:#f5f5fa}.device-home:after{content:"";width:82px;height:3px;border-radius:5px;background:#17181d}
+.x-device{background:#000;color:#e7e9ea;border-color:#333639;border-radius:18px}
+.x-topbar{height:58px;flex:0 0 58px;display:flex;align-items:center;justify-content:space-between;padding:0 17px;border-bottom:1px solid #2f3336}
+.x-topbar strong{font-size:24px}.x-topbar span{font-size:11px;font-weight:700}
+.x-feed{flex:1;min-height:0;overflow:auto;background:#000}
+.x-fiction-banner{padding:8px 13px;background:#15191c;color:#8b949e;font-size:7px;letter-spacing:1px;font-weight:700;text-align:center}
+.x-post{display:flex;gap:10px;padding:14px 13px;border-bottom:1px solid #2f3336}
+.x-post-avatar{width:37px;height:37px;flex:0 0 37px;border-radius:50%;display:grid;place-items:center;background:#39485b;color:#fff;font-size:12px;font-weight:700}
+.x-post-content{flex:1;min-width:0}.x-post-meta{display:flex;align-items:center;gap:6px;min-width:0;color:#71767b;font-size:9px}
+.x-post-meta strong{color:#e7e9ea;font-size:10px}.x-post-meta svg{margin-left:auto;flex:0 0 auto}
+.x-post .message-bubble{padding:8px 0;background:transparent!important;color:#e7e9ea!important;font-size:11px;line-height:1.5;white-space:pre-wrap}
+.x-engagement{display:flex;justify-content:space-between;max-width:330px;margin-top:12px;color:#71767b;font-size:8px}.x-engagement span{display:flex;align-items:center;gap:5px}
+.x-compose-note{padding:9px;text-align:center;color:#71767b;font-size:7px;border-top:1px solid #2f3336}
+.wa-device{background:#efeae2;border-color:#33423d}.wa-thread{background-color:#efeae2;background-image:radial-gradient(#9b988d20 1px,transparent 1px);background-size:18px 18px}
+.wa-header{height:66px;flex-basis:66px;background:#075e54}
+.wa-encryption{max-width:90%;line-height:1.45;box-shadow:0 1px 2px #0001}
+.wa-row{padding:8px 10px 6px;max-width:83%;border-radius:8px}
+.wa-row.incoming{border-top-left-radius:2px}.wa-row.outgoing{border-top-right-radius:2px}
+.wa-meta{font-size:7px}.wa-meta svg{color:#53a7d7}
+.tg-device{background:#dceaf2;border-color:#3b5365}
+.tg-header{background:#527da3;height:62px;flex-basis:62px}
+.tg-thread{background-color:#dceaf2;background-image:radial-gradient(#527da315 1px,transparent 1px);background-size:19px 19px}
+.tg-row{border-radius:11px;box-shadow:0 1px 2px #31495a1c;padding:8px 10px}
+.tg-row.outgoing{border-bottom-right-radius:3px}.tg-row.incoming{border-bottom-left-radius:3px}
+.tg-author{font-size:8px;color:#3d91c5}.tg-meta{font-size:7px;color:#7c8991}
+.ig-device{border-radius:17px;border-color:#d9d9df;background:#fff}
+.ig-header{height:62px;flex-basis:62px}.ig-profile{padding:17px 0 15px}
+.ig-ring{background:conic-gradient(#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75)}
+.ig-row{border-radius:18px;padding:9px 12px}.ig-row.outgoing{background:linear-gradient(125deg,#833ab4,#c13584 58%,#e1306c);color:#fff}
+.ig-row.outgoing .message-bubble{color:#fff!important}
+.ms-device{border-radius:20px;border-color:#d5d9e2;background:#f3f4f8}
+.ms-header{height:65px;flex-basis:65px}.ms-thread{background:#f3f4f8}
+.ms-row{padding:9px 13px;border-radius:19px;max-width:82%}
+.ms-row.outgoing{background:#0866ff;color:#fff;border-bottom-right-radius:5px}
+.ms-row.incoming{background:#e4e6eb;border-bottom-left-radius:5px}
+.snap-device{border-radius:17px;border-color:#222;background:#fff}
+.snap-header{height:62px;flex-basis:62px;background:#fffc00}
+.snap-thread{background:#fff}
+.snap-row{padding:9px 11px 9px 13px;border-radius:7px;max-width:82%;box-shadow:none}
+.snap-row.outgoing{background:#edf8ff;border-left:3px solid #00b6ff}
+.snap-row.incoming{background:#f3f3f3;border-left:3px solid #ffdf00}
+.snap-snap-label{font-size:7px;letter-spacing:.8px;color:#6b6b6b}
+.wa-compose,.tg-compose,.ig-compose,.ms-compose,.snap-compose{box-shadow:0 -4px 16px #00000008}
+@media(max-width:900px){.platform-canvas{justify-content:flex-start}.imessage-device,.x-device,.wa-device,.tg-device,.ig-device,.ms-device,.snap-device{width:min(390px,calc(100vw - 28px));height:min(720px,calc(100dvh - 220px));min-height:390px;flex:0 0 auto}}
+@media(max-width:700px){.platform-canvas{padding:10px 7px;align-items:stretch}.imessage-device,.x-device,.wa-device,.tg-device,.ig-device,.ms-device,.snap-device{width:100%;height:100%;min-height:360px;max-height:none;border-radius:15px}.imessage-row,.x-post,.wa-row,.tg-row,.ig-row,.ms-row,.snap-row{max-width:92%}}
+@media(hover:none){.message-actions{opacity:1}}
