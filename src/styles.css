@@ -222,3 +222,18 @@
 .x-dm-compose button{border:0;background:transparent;color:#1d9bf0;font-size:20px;display:grid;place-items:center;min-width:27px;height:30px}
 .x-dm-compose span{flex:1;border:1px solid #33383d;border-radius:22px;padding:9px 13px;color:#71767b;font-size:9px}
 .x-compose-note{height:19px;flex:0 0 19px;text-align:center;padding:3px;background:#000;color:#71767b;font-size:6px;letter-spacing:.4px}
+
+/* Refine X DM message grouping and native media actions. */
+.x-dm-row{display:flex;align-items:flex-end;gap:7px;max-width:90%;padding:0;background:transparent;border-radius:0}
+.x-dm-row.incoming{align-self:flex-start}.x-dm-row.outgoing{align-self:flex-end}
+.x-dm-message-avatar{width:24px;height:24px;flex:0 0 24px;display:grid;place-items:center;border-radius:50%;background:#34465b;color:#fff;font-size:8px;font-weight:700;margin-bottom:14px}
+.x-dm-message-content{position:relative;display:flex;flex-direction:column;gap:4px;max-width:calc(100% - 31px);padding:9px 12px;border-radius:18px}
+.x-dm-row.incoming .x-dm-message-content{background:#202327;color:#e7e9ea;border-bottom-left-radius:5px}
+.x-dm-row.outgoing .x-dm-message-content{background:#1d9bf0;color:#fff;border-bottom-right-radius:5px}
+.x-dm-row .message-bubble{padding:0;background:transparent!important;color:inherit!important}
+.x-dm-row .x-dm-message-content>small{align-self:flex-end;color:#aab0b5;font-size:7px}
+.x-dm-row.outgoing .x-dm-message-content>small{color:#e4f3ff}
+.x-dm-row .message-actions{position:absolute;top:2px;right:4px;transform:translateY(-100%)}
+.x-dm-compose{gap:5px}
+.x-dm-compose button{min-width:24px;width:24px;font-size:12px}
+.x-dm-compose button[aria-label="Add GIF"]{font-size:9px;font-weight:800;letter-spacing:-.4px}
