@@ -30,7 +30,13 @@ const platforms = [
 ];
 function platformDisplayName(value: string) {
   return platforms.find((item) => item.value === value)?.label
-    ?? (platforms.find((item) => item.value === value.replace(/_(ios|android)$/, ""))?.label ?? value);
+    ?? platforms.find((item) => item.value === value + "_ios")?.label
+    ?? value;
+}
+function platformSelectValue(value: string) {
+  if (platforms.some((item) => item.value === value)) return value;
+  const legacyIOS = value + "_ios";
+  return platforms.some((item) => item.value === legacyIOS) ? legacyIOS : value;
 }
 
 export default function Editor({ project, onBack }: Props) {
@@ -222,6 +228,19 @@ export default function Editor({ project, onBack }: Props) {
     finally { setSaving(false); }
   }
 
+  async function changePlatform(platform: string) {
+    if (!activeConversation || saving || activeConversation.platform === platform) return;
+    setSaving(true);
+    try {
+      await invoke("update_conversation_platform", { conversationId: activeConversation.id, platform });
+      const updated = { ...activeConversation, platform, updatedAt: new Date().toISOString() };
+      setActiveConversation(updated);
+      setConversations((current) => current.map((item) => item.id === updated.id ? updated : item));
+      setNotice("Device target updated and saved.");
+    } catch (cause) { setError(String(cause)); }
+    finally { setSaving(false); }
+  }
+
   async function createCharacter(event: FormEvent) {
     event.preventDefault();
     const displayName = characterName.trim();
@@ -338,7 +357,7 @@ export default function Editor({ project, onBack }: Props) {
           <div className="panel-bottom-note">Projects and characters are stored locally. Platform previews are fictional recreations.</div>
         </aside>
         <main className="conversation-workspace">
-          <div className="conversation-toolbar"><div className="conversation-heading"><div className="conversation-avatar">{(activeConversation?.title ?? "C").slice(0, 1).toUpperCase()}</div><div><strong>{activeConversation?.title ?? "Conversation"}</strong><small>{platformLabel} · fictional conversation</small></div><span className="fiction-chip">MOCKUP</span></div><div className="toolbar-controls"><button className="icon-button" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!canUndo} onClick={undo}><Undo2 size={16}/></button><button className="icon-button" aria-label="Redo" title="Redo (Ctrl+Y)" disabled={!canRedo} onClick={redo}><Redo2 size={16}/></button><button className="export-button" disabled={exporting} onClick={() => void exportImage("png")}><Download size={14}/> PNG</button><button className="export-button secondary" disabled={exporting} onClick={() => void exportImage("jpeg")}>JPG</button></div></div>
+          <div className="conversation-toolbar"><div className="conversation-heading"><div className="conversation-avatar">{(activeConversation?.title ?? "C").slice(0, 1).toUpperCase()}</div><div><strong>{activeConversation?.title ?? "Conversation"}</strong><small>{platformLabel} · fictional conversation</small></div><span className="fiction-chip">MOCKUP</span></div><div className="toolbar-controls"><label className="device-target-select"><span>DEVICE</span><select aria-label="Preview device target" value={platformSelectValue(activeConversation?.platform ?? "imessage")} disabled={!activeConversation || saving} onChange={(event) => void changePlatform(event.target.value)}>{platforms.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label><button className="icon-button" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!canUndo} onClick={undo}><Undo2 size={16}/></button><button className="icon-button" aria-label="Redo" title="Redo (Ctrl+Y)" disabled={!canRedo} onClick={redo}><Redo2 size={16}/></button><button className="export-button" disabled={exporting} onClick={() => void exportImage("png")}><Download size={14}/> PNG</button><button className="export-button secondary" disabled={exporting} onClick={() => void exportImage("jpeg")}>JPG</button></div></div>
           <div className="conversation-canvas platform-canvas">
             <div className="canvas-caption">LIVE PREVIEW <span>·</span> FICTIONAL MOCKUP</div>
             <PlatformRenderer
