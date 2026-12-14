@@ -127,8 +127,6 @@ function InstagramRenderer({title,messages,loading,actions}:Props) {
     <div className="ig-disclosure">SCYLLA · FICTIONAL DM MOCKUP</div>
   </div>;
 }
-function ImagePlusIcon(){return <span aria-hidden="true">▧</span>;}
-
 function MessengerRenderer({title,messages,loading,actions}:Props) {
   return <div className="ms-device">
     <header className="ms-header"><span>‹</span><div className="ms-avatar">{title.slice(0,1).toUpperCase()}</div><div><strong>{title}</strong><small>Active now · fictional</small></div><Phone size={18}/><Video size={18}/><Info size={18}/></header>
