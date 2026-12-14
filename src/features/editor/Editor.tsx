@@ -3,13 +3,18 @@ import type { FormEvent, KeyboardEvent } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import {
   ArrowLeft, ChevronDown, ImagePlus, MoreHorizontal, Paperclip, Send,
-  Smile, Plus, Pencil, Trash2, Check, X, MessageSquare,
+  Smile, Plus, Pencil, Trash2, Check, X, MessageSquare, Undo2, Redo2, Download,
 } from "lucide-react";
+import PlatformRenderer from "./PlatformRenderer";
+import { downloadBlob, renderConversationImage } from "./export";
 
 type Project = { id: string; name: string; platform: string; createdAt: string; updatedAt: string };
 type Message = { id: string; projectId: string; author: string; body: string; direction: "incoming" | "outgoing"; createdAt: string };
 type Conversation = { id: string; projectId: string; title: string; platform: string; createdAt: string; updatedAt: string };
 type Character = { id: string; projectId: string; displayName: string; handle: string | null; bio: string | null; avatarPath: string | null; createdAt: string; updatedAt: string };
+type MediaAsset = { id: string; projectId: string; conversationId: string; messageId: string; fileName: string; mimeType: string; sizeBytes: number; createdAt: string };
+type MessageMedia = { id: string; url: string; mimeType: string; fileName: string };
+type HistoryStatus = { canUndo: boolean; canRedo: boolean; cursor: number; latestSequence: number };
 type Props = { project: Project; onBack: () => void };
 const platforms = [
   { value: "imessage", label: "iMessage" }, { value: "x", label: "X" },
@@ -23,6 +28,10 @@ export default function Editor({ project, onBack }: Props) {
   const [activeConversation, setActiveConversation] = useState<Conversation | null>(null);
   const [characters, setCharacters] = useState<Character[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [mediaByMessage, setMediaByMessage] = useState<Record<string, MessageMedia[]>>({});
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const mediaUrlsRef = useRef<string[]>([]);
   const [draft, setDraft] = useState("");
   const [direction, setDirection] = useState<"incoming" | "outgoing">("outgoing");
   const [author, setAuthor] = useState("You");
@@ -39,7 +48,86 @@ export default function Editor({ project, onBack }: Props) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("All changes are saved locally.");
+  const [canUndo, setCanUndo] = useState(false);
+  const [canRedo, setCanRedo] = useState(false);
+  const [exporting, setExporting] = useState(false);
+
+  function commitMessages(update: (current: Message[]) => Message[]) {
+    setMessages(update);
+  }
+
+  const loadHistoryStatus = useCallback(async (conversationId: string) => {
+    const status = await invoke<HistoryStatus>("history_status", { conversationId });
+    setCanUndo(status.canUndo);
+    setCanRedo(status.canRedo);
+  }, []);
+
+  async function undo() {
+    if (!activeConversation || !canUndo || saving) return;
+    try {
+      const status = await invoke<HistoryStatus>("undo_message_action", { conversationId: activeConversation.id });
+      setCanUndo(status.canUndo); setCanRedo(status.canRedo);
+      await Promise.all([loadMessages(activeConversation.id), loadMedia(activeConversation.id)]);
+      setNotice("Last change undone. This history is saved with the project.");
+    } catch (cause) { setError(String(cause)); }
+  }
+
+  async function redo() {
+    if (!activeConversation || !canRedo || saving) return;
+    try {
+      const status = await invoke<HistoryStatus>("redo_message_action", { conversationId: activeConversation.id });
+      setCanUndo(status.canUndo); setCanRedo(status.canRedo);
+      await Promise.all([loadMessages(activeConversation.id), loadMedia(activeConversation.id)]);
+      setNotice("Last change restored from project history.");
+    } catch (cause) { setError(String(cause)); }
+  }
+
+  async function exportImage(format: "png" | "jpeg") {
+    if (!activeConversation || exporting) return;
+    setExporting(true);
+    setError("");
+    try {
+      const blob = await renderConversationImage({
+        platform: activeConversation.platform, title: activeConversation.title,
+        messages, format, scale: 2, quality: 0.94,
+      });
+      const safeName = (activeConversation.title || "conversation").replace(/[^a-z0-9-_]+/gi, "-").replace(/^-|-$/g, "") || "conversation";
+      downloadBlob(blob, `${safeName}-scylla.${format === "png" ? "png" : "jpg"}`);
+      setNotice(`${format.toUpperCase()} export created.`);
+    } catch (cause) { setError(String(cause)); }
+    finally { setExporting(false); }
+  }
+
+  useEffect(() => {
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.matches("input, textarea, select, [contenteditable=true]")) return;
+      if (event.key.toLowerCase() === "z" && !event.shiftKey) { event.preventDefault(); undo(); }
+      else if (event.key.toLowerCase() === "y" || (event.key.toLowerCase() === "z" && event.shiftKey)) { event.preventDefault(); redo(); }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  const loadMedia = useCallback(async (conversationId: string) => {
+    const assets = await invoke<MediaAsset[]>("list_media", { conversationId });
+    const next: Record<string, MessageMedia[]> = {};
+    const urls: string[] = [];
+    for (const asset of assets) {
+      const bytes = await invoke<number[]>("read_media", { assetId: asset.id });
+      const blob = new Blob([new Uint8Array(bytes).buffer as ArrayBuffer], { type: asset.mimeType });
+      const url = URL.createObjectURL(blob);
+      urls.push(url);
+      (next[asset.messageId] ??= []).push({ id: asset.id, url, mimeType: asset.mimeType, fileName: asset.fileName });
+    }
+    mediaUrlsRef.current.forEach(URL.revokeObjectURL);
+    mediaUrlsRef.current = urls;
+    setMediaByMessage(next);
+  }, []);
+
+  useEffect(() => () => mediaUrlsRef.current.forEach(URL.revokeObjectURL), []);
 
   const loadMessages = useCallback(async (conversationId: string) => {
     const rows = await invoke<Message[]>("list_conversation_messages", {
@@ -66,13 +154,13 @@ export default function Editor({ project, onBack }: Props) {
       setConversations(items);
       setCharacters(people);
       setActiveConversation(items[0]);
-      await loadMessages(items[0].id);
+      await Promise.all([loadMessages(items[0].id), loadMedia(items[0].id), loadHistoryStatus(items[0].id)]);
     } catch (cause) {
       setError(String(cause));
     } finally {
       setLoading(false);
     }
-  }, [project.id, loadMessages]);
+  }, [project.id, loadMessages, loadMedia, loadHistoryStatus]);
 
   useEffect(() => { void loadWorkspace(); }, [loadWorkspace]);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages]);
@@ -83,7 +171,7 @@ export default function Editor({ project, onBack }: Props) {
     setEditingId(null);
     setLoading(true);
     try {
-      await loadMessages(item.id);
+      await Promise.all([loadMessages(item.id), loadMedia(item.id), loadHistoryStatus(item.id)]);
       setError("");
     } catch (cause) {
       setError(String(cause));
@@ -131,15 +219,25 @@ export default function Editor({ project, onBack }: Props) {
   async function sendMessage(event: FormEvent) {
     event.preventDefault();
     const body = draft.trim();
-    if (!body || !activeConversation || saving) return;
+    if ((!body && pendingFiles.length === 0) || !activeConversation || saving) return;
     setSaving(true);
     try {
       const message = await invoke<Message>("add_conversation_message", {
         projectId: project.id, conversationId: activeConversation.id,
         author: author.trim() || (direction === "outgoing" ? "You" : "Character"),
-        body, direction,
+        body: body || "Attachment", direction,
       });
-      setMessages((current) => [...current, message]);
+      commitMessages((current) => [...current, message]);
+      for (const file of pendingFiles) {
+        const bytes = Array.from(new Uint8Array(await file.arrayBuffer()));
+        await invoke<MediaAsset>("save_media", {
+          projectId: project.id, conversationId: activeConversation.id, messageId: message.id,
+          fileName: file.name, mimeType: file.type, bytes,
+        });
+      }
+      if (pendingFiles.length) await loadMedia(activeConversation.id);
+      await loadHistoryStatus(activeConversation.id);
+      setPendingFiles([]);
       setDraft("");
       setError("");
       setNotice("Message saved.");
@@ -155,7 +253,8 @@ export default function Editor({ project, onBack }: Props) {
       await invoke("update_message", {
         messageId: message.id, author: message.author, body, direction: message.direction,
       });
-      setMessages((current) => current.map((item) => item.id === message.id ? { ...item, body } : item));
+      commitMessages((current) => current.map((item) => item.id === message.id ? { ...item, body } : item));
+      if (activeConversation) await loadHistoryStatus(activeConversation.id);
       setEditingId(null);
       setNotice("Message updated. Previous content is retained in revision history.");
     } catch (cause) { setError(String(cause)); }
@@ -167,7 +266,8 @@ export default function Editor({ project, onBack }: Props) {
     setSaving(true);
     try {
       await invoke("delete_message", { messageId: message.id });
-      setMessages((current) => current.filter((item) => item.id !== message.id));
+      commitMessages((current) => current.filter((item) => item.id !== message.id));
+      if (activeConversation) await loadHistoryStatus(activeConversation.id);
       setNotice("Message deleted. A recovery revision was retained.");
     } catch (cause) { setError(String(cause)); }
     finally { setSaving(false); }
@@ -181,6 +281,7 @@ export default function Editor({ project, onBack }: Props) {
   }
 
   const platformLabel = platforms.find((item) => item.value === activeConversation?.platform)?.label ?? "iMessage";
+  const renderedMessages = messages.map((message) => ({ ...message, media: mediaByMessage[message.id] ?? [] }));
 
   return (
     <div className="editor-shell">
@@ -209,34 +310,38 @@ export default function Editor({ project, onBack }: Props) {
             <label>Bio<textarea rows={2} maxLength={500} value={characterBio} onChange={(e) => setCharacterBio(e.target.value)} placeholder="Short character bio"/></label>
             <div><button type="button" className="button-secondary" onClick={() => setShowCharacterForm(false)}>Cancel</button><button className="button-primary" disabled={!characterName.trim() || saving}>Save</button></div>
           </form>}
-          <button className="editor-add-item" title="Media attachments are planned for the media phase"><ImagePlus size={15}/> Media library <span>+</span></button>
+          <button className="editor-add-item" onClick={() => fileInputRef.current?.click()}><ImagePlus size={15}/> Import media <span>+</span></button>
           <div className="panel-bottom-note">Projects and characters are stored locally. Platform previews are fictional recreations.</div>
         </aside>
         <main className="conversation-workspace">
-          <div className="conversation-toolbar"><div className="conversation-heading"><div className="conversation-avatar">{(activeConversation?.title ?? "C").slice(0, 1).toUpperCase()}</div><div><strong>{activeConversation?.title ?? "Conversation"}</strong><small>{platformLabel} · fictional conversation</small></div><span className="fiction-chip">MOCKUP</span></div><div className="toolbar-controls"><span className="toolbar-select">{platformLabel} <ChevronDown size={14}/></span><button className="icon-button" aria-label="More options"><MoreHorizontal size={18}/></button></div></div>
-          <div className="conversation-canvas">
-            <div className="canvas-caption">LIVE PREVIEW <span>·</span> FICTIONAL CHAT</div>
-            <div className="phone-frame">
-              <div className="phone-status"><span>9:41</span><span>●●● ▰</span></div>
-              <div className="phone-contact"><div className="phone-contact-avatar">{(activeConversation?.title ?? "C").slice(0, 1).toUpperCase()}</div><strong>{activeConversation?.title ?? "Conversation"}</strong><small>{platformLabel}</small></div>
-              <div className="message-stream">
-                {loading && <div className="message-empty">Loading conversation…</div>}
-                {!loading && messages.length === 0 && <div className="message-empty">Your conversation begins here.<br/>Add the first message below.</div>}
-                {messages.map((message) => <div className={"message-row " + message.direction} key={message.id}>
-                  {editingId === message.id ? <div className="message-edit-inline"><textarea autoFocus rows={3} value={editingBody} onChange={(e) => setEditingBody(e.target.value)} maxLength={10000}/><div><button type="button" aria-label="Cancel edit" onClick={() => setEditingId(null)}><X size={13}/></button><button type="button" aria-label="Save edit" onClick={() => void saveMessage(message)} disabled={!editingBody.trim() || saving}><Check size={13}/></button></div></div> : <div className="message-bubble">{message.body}</div>}
-                  <span className="message-author">{message.author}</span>
-                  <div className="message-actions"><button aria-label="Edit message" title="Edit message" onClick={() => { setEditingId(message.id); setEditingBody(message.body); }}><Pencil size={12}/></button><button aria-label="Delete message" title="Delete message" onClick={() => void removeMessage(message)}><Trash2 size={12}/></button></div>
-                </div>)}
-                <div ref={bottomRef}/>
-              </div>
-              <div className="phone-compose-preview"><span>Message</span><span>＋</span></div>
-              <div className="phone-home-indicator"/>
-            </div>
+          <div className="conversation-toolbar"><div className="conversation-heading"><div className="conversation-avatar">{(activeConversation?.title ?? "C").slice(0, 1).toUpperCase()}</div><div><strong>{activeConversation?.title ?? "Conversation"}</strong><small>{platformLabel} · fictional conversation</small></div><span className="fiction-chip">MOCKUP</span></div><div className="toolbar-controls"><button className="icon-button" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!canUndo} onClick={undo}><Undo2 size={16}/></button><button className="icon-button" aria-label="Redo" title="Redo (Ctrl+Y)" disabled={!canRedo} onClick={redo}><Redo2 size={16}/></button><button className="export-button" disabled={exporting} onClick={() => void exportImage("png")}><Download size={14}/> PNG</button><button className="export-button secondary" disabled={exporting} onClick={() => void exportImage("jpeg")}>JPG</button></div></div>
+          <div className="conversation-canvas platform-canvas">
+            <div className="canvas-caption">LIVE PREVIEW <span>·</span> FICTIONAL MOCKUP</div>
+            <PlatformRenderer
+              platform={activeConversation?.platform ?? "imessage"}
+              title={activeConversation?.title ?? "Conversation"}
+              messages={renderedMessages}
+              loading={loading}
+              actions={{
+                editingId, editingBody, setEditingId, setEditingBody,
+                onSave: (message) => { void saveMessage(message as Message); },
+                onDelete: (message) => { void removeMessage(message as Message); },
+                saving,
+              }}
+            />
           </div>
           <form className="message-composer" onSubmit={sendMessage}>
             <div className="composer-topline"><strong>Message editor</strong><span>Enter to send · Shift + Enter for a new line</span></div>
             <div className="composer-controls"><label>Speaker <select value={direction} onChange={(e) => { const value = e.target.value as "incoming" | "outgoing"; setDirection(value); setAuthor(value === "outgoing" ? "You" : "Character"); }}><option value="outgoing">You · outgoing</option><option value="incoming">Character · incoming</option></select></label><label>Name <input value={author} maxLength={80} onChange={(e) => setAuthor(e.target.value)}/></label></div>
-            <div className="composer-input-row"><button type="button" className="composer-icon" aria-label="Attach file" title="Media attachments are planned for a later phase"><Paperclip size={17}/></button><textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Write a message…" rows={2} maxLength={10000} onKeyDown={handleComposerKey}/><button type="button" className="composer-icon" aria-label="Emoji picker" title="Emoji picker is planned for a later phase"><Smile size={17}/></button><button className="send-button" type="submit" disabled={!draft.trim() || saving || !activeConversation} aria-label="Send message"><Send size={17}/></button></div>
+            <div className="composer-input-row"><button type="button" className="composer-icon" aria-label="Attach file" title="Import media is being added"><Paperclip size={17}/></button><textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Write a message…" rows={2} maxLength={10000} onKeyDown={handleComposerKey}/><button type="button" className="composer-icon" aria-label="Insert emoji" title="Insert a quick emoji" onClick={() => setDraft((value) => value + "🙂")}><Smile size={17}/></button><button className="send-button" type="submit" disabled={(!draft.trim() && pendingFiles.length === 0) || saving || !activeConversation} aria-label="Send message"><Send size={17}/></button></div>
+            {pendingFiles.length > 0 && <div className="pending-files">{pendingFiles.map((file, index) => <span key={file.name + index}>{file.name}<button type="button" onClick={() => setPendingFiles((items) => items.filter((_, i) => i !== index))} aria-label={"Remove " + file.name}>×</button></span>)}</div>}
+            <input ref={fileInputRef} className="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif,audio/mpeg,audio/mp4,audio/ogg,audio/wav,audio/webm" multiple onChange={(event) => {
+              const selected = Array.from(event.target.files ?? []);
+              const valid = selected.filter((file) => file.size > 0 && file.size <= 20 * 1024 * 1024);
+              if (valid.length !== selected.length) setError("Each media file must be smaller than 20 MB.");
+              setPendingFiles((current) => [...current, ...valid].slice(0, 5));
+              event.target.value = "";
+            }}/>
             {error && <p className="editor-error" role="alert">{error}</p>}
           </form>
         </main>

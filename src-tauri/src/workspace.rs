@@ -2,7 +2,7 @@ use rusqlite::{params, Connection};
 use serde::Serialize;
 use uuid::Uuid;
 
-use crate::AppState;
+use crate::{history, projects::Message, AppState};
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -211,10 +211,13 @@ pub fn update_message(
     if direction != "incoming" && direction != "outgoing" { return Err("Message direction must be incoming or outgoing.".into()); }
     let now = chrono::Utc::now().to_rfc3339();
     let connection = state.database.lock().map_err(|_| "Database lock poisoned".to_string())?;
-    let old: (String, String, String, String) = connection.query_row(
-        "SELECT project_id, author, body, direction FROM messages WHERE id = ?1",
-        [&message_id], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
+    let old: (String, String, String, String, String, String) = connection.query_row(
+        "SELECT project_id, author, body, direction, created_at, conversation_id FROM messages WHERE id = ?1",
+        [&message_id], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?, row.get(5)?))
     ).map_err(|error| error.to_string())?;
+    let before = Message { id: message_id.clone(), project_id: old.0.clone(), author: old.1.clone(), body: old.2.clone(), direction: old.3.clone(), created_at: old.4.clone() };
+    let after = Message { id: message_id.clone(), project_id: old.0.clone(), author: author.to_string(), body: body.to_string(), direction: direction.clone(), created_at: old.4.clone() };
+    history::record_message(&connection, &old.0, &old.5, &message_id, Some(&before), Some(&after)).map_err(|error| error.to_string())?;
     connection.execute(
         "INSERT INTO message_revisions (id, message_id, project_id, body, author, direction, operation, created_at)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'edit', ?7)",
@@ -231,10 +234,12 @@ pub fn update_message(
 pub fn delete_message(state: tauri::State<'_, AppState>, message_id: String) -> Result<(), String> {
     let now = chrono::Utc::now().to_rfc3339();
     let connection = state.database.lock().map_err(|_| "Database lock poisoned".to_string())?;
-    let old: (String, String, String, String) = connection.query_row(
-        "SELECT project_id, author, body, direction FROM messages WHERE id = ?1",
-        [&message_id], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
+    let old: (String, String, String, String, String, String) = connection.query_row(
+        "SELECT project_id, author, body, direction, created_at, conversation_id FROM messages WHERE id = ?1",
+        [&message_id], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?, row.get(5)?))
     ).map_err(|error| error.to_string())?;
+    let before = Message { id: message_id.clone(), project_id: old.0.clone(), author: old.1.clone(), body: old.2.clone(), direction: old.3.clone(), created_at: old.4.clone() };
+    history::record_message(&connection, &old.0, &old.5, &message_id, Some(&before), None).map_err(|error| error.to_string())?;
     connection.execute(
         "INSERT INTO message_revisions (id, message_id, project_id, body, author, direction, operation, created_at)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'delete', ?7)",

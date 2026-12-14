@@ -41,3 +41,9 @@
 .conversation-list-item:focus-visible,.inline-create-form button:focus-visible,.message-actions button:focus-visible{outline:2px solid #b5a0ff;outline-offset:2px}
 @media(hover:none){.message-actions{opacity:1}}
 @media(max-width:700px){.editor-left-panel{display:flex;flex-direction:row;align-items:center;gap:5px;overflow-x:auto;padding:5px 9px;border:0;border-bottom:1px solid var(--line);background:#15161b}.editor-left-panel .panel-heading,.editor-left-panel .workspace-list-heading,.editor-left-panel .character-list,.editor-left-panel .inline-create-form,.editor-left-panel .panel-bottom-note{display:none}.editor-left-panel .conversation-list-item{width:auto;flex:0 0 auto;padding:7px 9px}.editor-left-panel .editor-add-item{flex:0 0 auto;height:32px}.editor-layout{grid-template-rows:auto minmax(0,1fr)}.message-actions{opacity:1}}
+
+/* Export and media controls */
+.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.pending-files{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 2px}
+.pending-files>span{display:flex;align-items:center;gap:7px;padding:5px 8px;border:1px solid #41444e;border-radius:6px;background:#202229;color:#cdd0d8;font-size:9px;max-width:220px;overflow-wrap:anywhere}
+.pending-files button{border:0;background:transparent;color:#aeb2bc;cursor:pointer;font-size:13px}

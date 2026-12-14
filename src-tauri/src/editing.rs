@@ -1,5 +1,5 @@
 use rusqlite::{params, OptionalExtension};
-use crate::{projects::Message, AppState};
+use crate::{history, projects::Message, AppState};
 
 #[tauri::command]
 pub fn list_conversation_messages(
@@ -64,6 +64,8 @@ pub fn add_conversation_message(
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
         params![message.id, message.project_id, message.author, message.body, message.direction, message.created_at, conversation_id],
     ).map_err(|error| error.to_string())?;
+    history::record_message(&transaction, &project_id, &conversation_id, &message.id, None, Some(&message))
+        .map_err(|error| error.to_string())?;
     transaction.execute(
         "UPDATE conversations SET updated_at = ?1 WHERE id = ?2",
         params![now, conversation_id],
