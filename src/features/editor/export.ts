@@ -10,7 +10,9 @@ const palette: Record<string, Theme> = {
   instagram: { bg:"#fff", surface:"#fff", text:"#161616", muted:"#777", accent:"#c13584", incoming:"#f1f1f1" },
   messenger: { bg:"#f2f3f5", surface:"#fff", text:"#16181c", muted:"#777", accent:"#087cff", incoming:"#e4e6eb" },
   snapchat: { bg:"#fff", surface:"#fff", text:"#111", muted:"#666", accent:"#ffdf00", incoming:"#efefef" },
-  tinder: { bg:"#fff", surface:"#fff", text:"#202124", muted:"#7a7a7a", accent:"#fe3c72", incoming:"#f3f3f3" }
+  tinder: { bg:"#fff", surface:"#fff", text:"#202124", muted:"#7a7a7a", accent:"#fe3c72", incoming:"#f3f3f3" },
+  instagram_story: { bg:"#15131d", surface:"#282433", text:"#fff", muted:"#d0cbd8", accent:"#a77cff", incoming:"#282433" },
+  notification: { bg:"#59657c", surface:"#ffffff", text:"#17191f", muted:"#717783", accent:"#6d5b8f", incoming:"#ffffff" }
 };
 function rounded(ctx: CanvasRenderingContext2D, x:number, y:number, w:number, h:number, r:number, color:string) {
   ctx.fillStyle=color; ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.fill();
@@ -29,13 +31,26 @@ export async function renderConversationImage(options:ExportOptions):Promise<Blo
   const loaded=new Map<string,HTMLImageElement>();
   const media=options.messages.flatMap(message=>(message.media??[]).filter(item=>item.mimeType.startsWith("image/")).map(item=>({id:item.id,url:item.url})));
   await Promise.all(media.map(async item=>{try{loaded.set(item.id,await loadImage(item.url));}catch{/* unavailable attachments are represented by a placeholder */}}));
-  const imageHeight=(image:HTMLImageElement)=>Math.min(480,(contentWidth-60)*image.height/image.width);
-  const lineHeight=37; let height=310;
   const canvas=document.createElement("canvas"); const ctx=canvas.getContext("2d"); if(!ctx) throw new Error("Canvas is unavailable.");
+  if(options.platform==="instagram_story") {
+    canvas.width=width*scale;canvas.height=1920*scale;ctx.scale(scale,scale);
+    renderStoryExport(ctx,options,loaded,width,1920);
+    return encodeCanvas(canvas,options.format,options.quality);
+  }
+  if(options.platform==="notification") {
+    ctx.font="24px Segoe UI, Arial";
+    const height=Math.max(1200,430+options.messages.reduce((total,message)=>total+Math.max(150,112+wrap(ctx,message.body||"Attachment",750).length*38)+18,0));
+    if(height>8000) throw new Error("Too many notifications for one image. Export a smaller selection.");
+    canvas.width=width*scale;canvas.height=height*scale;ctx.scale(scale,scale);
+    renderNotificationExport(ctx,options,width,height);
+    return encodeCanvas(canvas,options.format,options.quality);
+  }
+  const imageHeight=(image:HTMLImageElement)=>Math.min(480,(contentWidth-30)*image.height/image.width);
+  const lineHeight=37; let height=310;
   ctx.font="500 27px Segoe UI, Arial";
   for(const message of options.messages) {
     const lines=wrap(ctx,message.body,contentWidth-110);
-    const mediaHeight=(message.media??[]).reduce((total,item)=>total+(loaded.has(item.id)?imageHeight(loaded.get(item.id)!)+24:item.mimeType.startsWith("audio/")?104:64),0);
+    const mediaHeight=(message.media??[]).reduce((total,item)=>total+(loaded.has(item.id)?imageHeight(loaded.get(item.id)!)+24:94),0);
     height+=Math.max(100,lines.length*lineHeight+76)+mediaHeight+28;
   }
   height=Math.max(960,height+120);
@@ -85,7 +100,7 @@ export async function renderConversationImage(options:ExportOptions):Promise<Blo
   rounded(ctx,padding,height-90,contentWidth,50,14,theme.surface);
   ctx.fillStyle=theme.muted; ctx.font="18px Segoe UI, Arial";
   ctx.fillText("Created with SCYLLA · Fictional mockup · Not affiliated with the platform",padding+20,height-59);
-  return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Could not encode image.")),options.format==="png"?"image/png":"image/jpeg",options.quality));
+  return encodeCanvas(canvas,options.format,options.quality);
 }
 export function downloadBlob(blob:Blob,fileName:string) {
   const url=URL.createObjectURL(blob); const anchor=document.createElement("a");

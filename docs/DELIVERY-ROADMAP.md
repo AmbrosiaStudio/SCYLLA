@@ -48,6 +48,7 @@ This is an execution checklist, not a claim that the listed work is already impl
 ## Phase 5 — Export and quality
 - [x] Deterministic canvas-based PNG/JPEG export at 2× scale, including image/sticker attachments and audio placeholders.
 - [x] Long-conversation vertical export with platform-specific color/layout profiles.
+- [x] Dedicated 9:16 Story and lock-screen notification export layouts.
 - [ ] Export presets, custom dimensions, transparency, crop and quality UI.
 - [ ] Visual regression suite, cross-DPI and accessibility checks.
 

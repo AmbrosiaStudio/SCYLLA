@@ -14,6 +14,7 @@
 - Instagram Story and fictional lock-screen notification mockups.
 - Local image, GIF, audio and sticker attachments with file type/signature checks and a 20 MB per-file limit.
 - PNG/JPG export at 2× scale, including images/stickers and audio placeholders.
+- Dedicated 9:16 Story and lock-screen notification export layouts.
 - Fictional/mockup disclosures in platform previews.
 
 ## Installation
