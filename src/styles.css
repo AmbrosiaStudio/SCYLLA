@@ -302,3 +302,10 @@
 .platform-os-preview[data-os="android"] .imessage-device{border-radius:0}
 .platform-os-preview[data-os="android"] .platform-system-navigation span{width:108px}
 @media(max-width:700px){.platform-os-preview{width:calc(100vw - 24px);height:calc(100dvh - 190px);min-height:390px}.platform-os-app{min-height:0}}
+
+.device-target-select{display:flex;align-items:center;gap:6px;padding:0 7px;border:1px solid #343741;border-radius:7px;background:#202229;color:#858a96}
+.device-target-select>span{font-size:7px;font-weight:800;letter-spacing:.8px}
+.device-target-select select{max-width:145px;height:29px;border:0;outline:0;background:transparent;color:#e3e5eb;font:9px 'Segoe UI',sans-serif}
+.device-target-select option{background:#202229;color:#eee}
+.device-target-select select:disabled{opacity:.5}
+@media(max-width:700px){.device-target-select{gap:3px;padding:0 4px}.device-target-select>span{display:none}.device-target-select select{max-width:104px;font-size:8px}.toolbar-controls{gap:3px}}
