@@ -48,19 +48,27 @@ function IMessageRenderer({title,messages,loading,actions}:Props) {
 }
 
 function XRenderer({title,messages,loading,actions}:Props) {
+  const handle=title.toLowerCase().replace(/[^a-z0-9_]/g,"") || "fictional";
   return <div className="x-device">
-    <header className="x-topbar"><strong>𝕏</strong><span>{title}</span><MoreHorizontal size={18}/></header>
-    <div className="x-feed"><div className="x-fiction-banner">SCYLLA · FICTIONAL MOCKUP</div>
-      {loading && <Empty loading label="posts"/>}{!loading && !messages.length && <Empty loading={false}/>}
-      {messages.map((message,index) => <article className="x-post" key={message.id}>
-        <div className="x-post-avatar">{message.author.slice(0,1).toUpperCase()}</div>
-        <div className="x-post-content"><div className="x-post-meta"><strong>{message.author}</strong><span>@{message.author.toLowerCase().replace(/[^a-z0-9_]/g,"") || "fictional"}</span><span>· {index+1}m</span><MoreHorizontal size={16}/></div>
-          <EditableBody message={message} actions={actions}/>
-          <div className="x-engagement"><span><MessageCircle size={14}/> {index+2}</span><span><Repeat2 size={14}/> {index}</span><span><Heart size={14}/> {index*3+1}</span><span><Share2 size={14}/></span></div>
-          <MessageActions message={message} actions={actions}/>
-        </div>
+    <header className="x-dm-header">
+      <span className="x-dm-back" aria-hidden="true">‹</span>
+      <div className="x-dm-avatar">{title.slice(0,1).toUpperCase()}</div>
+      <div className="x-dm-contact"><strong>{title}</strong><small>@{handle}</small></div>
+      <button type="button" className="x-dm-icon" aria-label="Conversation information"><Info size={19}/></button>
+    </header>
+    <div className="x-dm-thread">
+      <div className="x-dm-disclosure">SCYLLA · FICTIONAL DIRECT MESSAGE</div>
+      <div className="x-dm-profile"><div className="x-dm-large-avatar">{title.slice(0,1).toUpperCase()}</div><strong>{title}</strong><span>@{handle}</span><small>You're viewing a fictional conversation</small></div>
+      {loading && <Empty loading label="messages"/>}
+      {!loading && !messages.length && <Empty loading={false}/>}
+      {messages.map(message => <article className={"x-dm-row "+message.direction} key={message.id}>
+        <EditableBody message={message} actions={actions}/>
+        <small>{new Date(message.createdAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</small>
+        <MessageActions message={message} actions={actions}/>
       </article>)}
-    </div><footer className="x-compose-note">Posts are fictional and are not published to X.</footer>
+    </div>
+    <footer className="x-dm-compose"><button type="button" aria-label="Add attachment">＋</button><span>Start a message</span><button type="button" aria-label="Add emoji">☺</button><button type="button" aria-label="Send message"><Send size={17}/></button></footer>
+    <div className="x-compose-note">Messages are fictional and are not sent to X.</div>
   </div>;
 }
 
