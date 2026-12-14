@@ -92,7 +92,7 @@ function footer(ctx:CanvasRenderingContext2D,y:number,width:number,ink:string) {
 }
 
 export async function renderPlatformExport(options:PlatformExportOptions):Promise<Blob> {
-  const width=1080, scale=Math.max(1,Math.min(3,options.scale)), c=colors[options.platform];
+  const width=1080, scale=Math.max(1,Math.min(3,options.scale)), c=colors[options.platform], os=options.os??"ios";
   const canvas=document.createElement("canvas"), ctx=canvas.getContext("2d");
   if(!ctx) throw new Error("Canvas is unavailable.");
   const contentWidth=width-180;
@@ -120,7 +120,13 @@ export async function renderPlatformExport(options:PlatformExportOptions):Promis
     } else if(options.platform==="snapchat") {
       rounded(ctx,x,y,bubbleWidth,h,options.platform==="snapchat"?9:22,isOut?"#eef8ff":"#f1f1f1");
       ctx.fillStyle=isOut?"#00a8e8":"#ffcf00";ctx.fillRect(x,y,5,h);
-    } else rounded(ctx,x,y,bubbleWidth,h,options.platform==="imessage"?30:options.platform==="whatsapp"?16:22,isOut?c.outgoing:c.incoming);
+    } else {
+      const radius=options.platform==="imessage"?(os==="ios"?30:18):
+        options.platform==="whatsapp"?(os==="ios"?16:9):
+        options.platform==="telegram"?(os==="ios"?18:10):
+        options.platform==="messenger"?(os==="ios"?22:16):22;
+      rounded(ctx,x,y,bubbleWidth,h,radius,isOut?c.outgoing:c.incoming);
+    }
     ctx.fillStyle=options.platform==="imessage"&&isOut?"#fff":options.platform==="messenger"&&isOut?"#fff":c.ink;
     ctx.font="700 18px Segoe UI, Arial";
     if(options.platform==="telegram"||options.platform==="snapchat") ctx.fillText(message.author,x+25,y+28);
