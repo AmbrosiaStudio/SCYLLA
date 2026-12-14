@@ -47,11 +47,12 @@ describe("platform-specific export regression", () => {
     },
   );
 
-  it("uses the post-feed layout for X instead of chat bubbles", async () => {
+  it("uses an X DM conversation layout instead of public post cards", async () => {
     vi.clearAllMocks();
     await renderPlatformExport({ platform: "x", title: "Mira", messages: [message], format: "png", scale: 2, quality: 0.9 });
-    expect(context.fillText).toHaveBeenCalledWith(expect.stringContaining("@mira"), 90, 222);
-    expect(context.fillRect).toHaveBeenCalledWith(60, expect.any(Number), 960, 1);
+    expect(context.fillText).toHaveBeenCalledWith("Direct Messages · Fictional conversation", 92, 112);
+    expect(context.fillText).toHaveBeenCalledWith(message.body, expect.any(Number), expect.any(Number));
+    expect(context.roundRect).toHaveBeenCalled();
   });
 
   it("uses platform-specific shapes and accents for chat exports", async () => {
