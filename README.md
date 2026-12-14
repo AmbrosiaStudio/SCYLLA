@@ -23,7 +23,7 @@ The latest successful Windows workflow produces two x64 installers:
 
 Download the `SCYLLA-Windows-Installers` artifact from the [latest successful CI run](https://github.com/AmbrosiaStudio/SCYLLA/actions/workflows/ci.yml). Choose one installer format; do not install both over each other. The CI runner has verified install, launch, uninstall and preservation of the local SQLite database.
 
-User data is stored under `%APPDATA%\\studio.ambrosia.scylla`. Uninstalling SCYLLA intentionally does not delete project data. Back up this folder manually before major upgrades until the built-in backup/restore workflow is completed.
+User data is stored under `%APPDATA%\studio.ambrosia.scylla`. Uninstalling SCYLLA intentionally does not delete project data. Back up this folder manually before major upgrades until the built-in backup/restore workflow is completed.
 
 **Important:** this test build is not Authenticode-signed. Windows SmartScreen or Defender may show an unknown-publisher warning. Verify the SHA-256 checksum in the workflow artifact before running an installer. Do not download installers from third-party mirrors.
 

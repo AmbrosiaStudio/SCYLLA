@@ -24,7 +24,7 @@
 3. Run **either** `SCYLLA_0.1.0_x64_en-US.msi` **or** `SCYLLA_0.1.0_x64-setup.exe`.
 4. Launch SCYLLA from the Start menu.
 
-Do not install both formats at the same time. To roll back, uninstall SCYLLA from Windows Apps / Programs, then install the previous build. The local project database is preserved during uninstall; keep a manual copy of `%APPDATA%\\studio.ambrosia.scylla` before upgrades.
+Do not install both formats at the same time. To roll back, uninstall SCYLLA from Windows Apps / Programs, then install the previous build. The local project database is preserved during uninstall; keep a manual copy of `%APPDATA%\studio.ambrosia.scylla` before upgrades.
 
 ## Verification
 

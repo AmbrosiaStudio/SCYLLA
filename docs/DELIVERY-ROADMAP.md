@@ -42,7 +42,8 @@ This is an execution checklist, not a claim that the listed work is already impl
 - [x] Explicit sticker attachment type with image-only validation and separate preview treatment.
 - [x] Attachments linked to messages and previewed in the editor.
 - [x] GIF/WebP/PNG/JPEG and common audio formats.
-- [x] Instagram Story and fictional lock-screen notification renderers.\n- [ ] Crop/fit/position controls, reusable sticker packs and notes.
+- [x] Instagram Story and fictional lock-screen notification renderers.
+- [ ] Crop/fit/position controls, reusable sticker packs and notes.
 - [ ] Asset cleanup and import/export backup tests.
 
 ## Phase 5 — Export and quality
