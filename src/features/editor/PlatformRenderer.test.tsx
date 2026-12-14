@@ -56,7 +56,7 @@ describe("platform-specific renderers", () => {
     expect(x.container.querySelector(".x-dm-row")).not.toBeNull();
     expect(x.container.querySelector(".x-post-meta")).toBeNull();
     expect(x.container.querySelector(".imessage-header")).toBeNull();
-    expect(screen.getByText(/Messages are fictional/)).toBeTruthy();
+    expect(screen.queryByText(/Messages are fictional/)).toBeNull();
   });
 
   it.each([
@@ -76,10 +76,11 @@ describe("platform-specific renderers", () => {
     expect(container.querySelector(".platform-system-navigation")).not.toBeNull();
   });
 
-  it("shows a clear fictional disclosure for social previews", () => {
+  it("keeps mockup disclosure outside the native WhatsApp chat surface", () => {
     render(<PlatformRenderer platform="whatsapp" title="Mira" messages={[]} loading={false} actions={noopActions}/>);
-    expect(screen.getByText(/FICTIONAL MOCKUP/)).toBeTruthy();
-    expect(screen.getByText(/stored only in this project/)).toBeTruthy();
+    expect(screen.getByText(/end-to-end encrypted/i)).toBeTruthy();
+    expect(screen.queryByText(/FICTIONAL MOCKUP/)).toBeNull();
+    expect(screen.queryByText(/stored only in this project/)).toBeNull();
   });
 
   it("renders sticker assets separately from ordinary images", () => {
