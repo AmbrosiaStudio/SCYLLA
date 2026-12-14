@@ -1,4 +1,4 @@
-import { Heart, MessageCircle, MoreHorizontal, Repeat2, Send, Share2, Phone, Video, Info, CheckCheck, Paperclip, Camera } from "lucide-react";
+import { Heart, MoreHorizontal, Send, Phone, Video, Info, CheckCheck, Paperclip, Camera } from "lucide-react";
 
 export type RenderMessage = {
   id: string; author: string; body: string; direction: "incoming" | "outgoing";
@@ -62,12 +62,15 @@ function XRenderer({title,messages,loading,actions}:Props) {
       {loading && <Empty loading label="messages"/>}
       {!loading && !messages.length && <Empty loading={false}/>}
       {messages.map(message => <article className={"x-dm-row "+message.direction} key={message.id}>
-        <EditableBody message={message} actions={actions}/>
-        <small>{new Date(message.createdAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</small>
-        <MessageActions message={message} actions={actions}/>
+        {message.direction === "incoming" && <div className="x-dm-message-avatar">{message.author.slice(0,1).toUpperCase()}</div>}
+        <div className="x-dm-message-content">
+          <EditableBody message={message} actions={actions}/>
+          <small>{new Date(message.createdAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</small>
+          <MessageActions message={message} actions={actions}/>
+        </div>
       </article>)}
     </div>
-    <footer className="x-dm-compose"><button type="button" aria-label="Add attachment">＋</button><span>Start a message</span><button type="button" aria-label="Add emoji">☺</button><button type="button" aria-label="Send message"><Send size={17}/></button></footer>
+    <footer className="x-dm-compose"><button type="button" aria-label="Add attachment"><Paperclip size={17}/></button><span>Start a message</span><button type="button" aria-label="Add photo or video"><Camera size={17}/></button><button type="button" aria-label="Add GIF">GIF</button><button type="button" aria-label="Add emoji">☺</button><button type="button" aria-label="Send message"><Send size={17}/></button></footer>
     <div className="x-compose-note">Messages are fictional and are not sent to X.</div>
   </div>;
 }
