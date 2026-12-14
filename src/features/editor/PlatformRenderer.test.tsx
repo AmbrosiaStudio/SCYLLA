@@ -52,9 +52,11 @@ describe("platform-specific renderers", () => {
     imessage.unmount();
 
     const x = render(<PlatformRenderer platform="x" title="Mira" messages={[baseMessage]} loading={false} actions={noopActions}/>);
-    expect(x.container.querySelector(".x-post-meta")).not.toBeNull();
+    expect(x.container.querySelector(".x-dm-header")).not.toBeNull();
+    expect(x.container.querySelector(".x-dm-row")).not.toBeNull();
+    expect(x.container.querySelector(".x-post-meta")).toBeNull();
     expect(x.container.querySelector(".imessage-header")).toBeNull();
-    expect(screen.getByText(/Posts are fictional/)).toBeTruthy();
+    expect(screen.getByText(/Messages are fictional/)).toBeTruthy();
   });
 
   it("shows a clear fictional disclosure for social previews", () => {
