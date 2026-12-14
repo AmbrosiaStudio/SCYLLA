@@ -24,7 +24,13 @@ pub fn run() {
             app.manage(AppState { database: Mutex::new(connection) });
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![app_health, projects::list_projects, projects::create_project])
+        .invoke_handler(tauri::generate_handler![
+            app_health,
+            projects::list_projects,
+            projects::create_project,
+            projects::list_messages,
+            projects::add_message
+        ])
         .run(tauri::generate_context!())
         .expect("error while running SCYLLA");
 }
