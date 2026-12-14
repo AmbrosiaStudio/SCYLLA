@@ -114,8 +114,11 @@ function NotificationRenderer({title,messages,loading,actions}:Props) {
     <footer>SCYLLA · Notifications are fictional and are not sent to any device.</footer>
   </div>;
 }
-\nexport default function PlatformRenderer(props:Props) {
+
+export default function PlatformRenderer(props:Props) {
   if (props.platform === "imessage") return <IMessageRenderer {...props}/>;
-  if (props.platform === "x") return <XRenderer {...props}/>;\n  if (props.platform === "instagram_story") return <StoryRenderer {...props}/>;\n  if (props.platform === "notification") return <NotificationRenderer {...props}/>;
+  if (props.platform === "x") return <XRenderer {...props}/>;
+  if (props.platform === "instagram_story") return <StoryRenderer {...props}/>;
+  if (props.platform === "notification") return <NotificationRenderer {...props}/>;
   return <SocialRenderer {...props}/>;
 }

@@ -3,7 +3,7 @@ import type { FormEvent, KeyboardEvent } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import {
   ArrowLeft, ChevronDown, ImagePlus, MoreHorizontal, Paperclip, Send,
-  Smile, Plus, Pencil, Trash2, Check, X, MessageSquare, Undo2, Redo2, Download,
+  Smile, Plus, X, MessageSquare, Undo2, Redo2, Download,
 } from "lucide-react";
 import PlatformRenderer from "./PlatformRenderer";
 import { downloadBlob, renderConversationImage } from "./export";
