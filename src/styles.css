@@ -237,3 +237,39 @@
 .x-dm-compose{gap:5px}
 .x-dm-compose button{min-width:24px;width:24px;font-size:12px}
 .x-dm-compose button[aria-label="Add GIF"]{font-size:9px;font-weight:800;letter-spacing:-.4px}
+
+/* Device target frame: per-conversation iOS / Android selection. */
+.platform-os-preview{width:min(390px,calc(100vw - 32px));height:min(760px,calc(100dvh - 220px));min-height:440px;flex:0 0 auto;display:flex;flex-direction:column;overflow:hidden;border:1px solid #4a4d56;border-radius:28px;background:#090a0d;box-shadow:0 25px 85px #0009}
+.platform-system-status{height:27px;flex:0 0 27px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font:700 10px/1 system-ui,-apple-system,sans-serif;letter-spacing:.1px;background:#f7f7fa;color:#171820}
+.platform-system-status>span:last-child{font-size:9px;letter-spacing:.4px}
+.platform-os-app{flex:1;min-height:0;display:flex;overflow:hidden}
+.platform-os-app>.imessage-device,.platform-os-app>.x-device,.platform-os-app>.wa-device,.platform-os-app>.tg-device,.platform-os-app>.ig-device,.platform-os-app>.ms-device,.platform-os-app>.snap-device{width:100%;height:100%;min-height:0;max-height:none;flex:1;border:0;border-radius:0;box-shadow:none}
+.platform-os-app>.imessage-device{display:flex;flex-direction:column;overflow:hidden}
+.platform-os-app .imessage-thread{flex:1;min-height:0}
+.platform-system-navigation{height:19px;flex:0 0 19px;display:grid;place-items:center;background:#f7f7fa}
+.platform-system-navigation span{width:90px;height:4px;border-radius:8px;background:#171820}
+.platform-os-preview[data-os="android"]{border-radius:24px}
+.platform-os-preview[data-os="android"] .platform-system-status{height:25px;flex-basis:25px;background:#f4f4f4;color:#252525;padding:0 14px;font-weight:600}
+.platform-os-preview[data-os="android"] .platform-system-navigation{height:24px;flex-basis:24px;background:#f4f4f4}
+.platform-os-preview[data-os="android"] .platform-system-navigation span{width:108px;height:4px;background:#555;border-radius:10px}
+.platform-os-preview[data-os="android"] .wa-header{background:#075e54}
+.platform-os-preview[data-os="android"] .tg-header{background:#527da3}
+.platform-os-preview[data-os="android"] .ig-header{background:#fff}
+.platform-os-preview[data-os="android"] .ms-header{background:#fff}
+.platform-os-preview[data-os="android"] .snap-header{background:#fffc00}
+.platform-os-preview[data-os="ios"] .wa-header{background:#f7f7f7;color:#075e54;border-bottom:1px solid #dededb}
+.platform-os-preview[data-os="ios"] .wa-header .wa-contact{color:#1b2924}
+.platform-os-preview[data-os="ios"] .tg-header{background:#f7f9fa;color:#2786bd;border-bottom:1px solid #cbd9e1}
+.platform-os-preview[data-os="ios"] .tg-header>div:nth-child(3){color:#1b2a35}
+.platform-os-preview[data-os="ios"] .ms-header{background:#fff;color:#0866ff}
+.platform-os-preview[data-os="ios"] .ig-header{background:#fff;color:#161616}
+.platform-os-preview[data-os="ios"] .snap-header{background:#fff;color:#111;border-bottom:1px solid #eee}
+.platform-os-preview[data-os="ios"] .snap-header .snap-avatar{background:#fffc00}
+.platform-os-preview[data-os="android"] .imessage-device{filter:saturate(.98)}
+.platform-os-preview[data-platform="x"] .platform-system-status,
+.platform-os-preview[data-platform="x"] .platform-system-navigation{background:#000;color:#e7e9ea}
+.platform-os-preview[data-platform="x"] .platform-system-navigation span{background:#e7e9ea}
+.platform-os-preview[data-platform="imessage"] .platform-system-status,
+.platform-os-preview[data-platform="imessage"] .platform-system-navigation{background:#f5f5fa;color:#15161a}
+.platform-os-preview[data-platform="imessage"] .platform-system-navigation span{background:#17181d}
+@media(max-width:700px){.platform-os-preview{width:calc(100vw - 24px);height:calc(100dvh - 190px);min-height:390px;border-radius:22px}.platform-os-app>.imessage-device,.platform-os-app>.x-device,.platform-os-app>.wa-device,.platform-os-app>.tg-device,.platform-os-app>.ig-device,.platform-os-app>.ms-device,.platform-os-app>.snap-device{border-radius:0}}
