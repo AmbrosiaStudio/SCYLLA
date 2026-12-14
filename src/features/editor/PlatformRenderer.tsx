@@ -34,11 +34,13 @@ function IMessageRenderer({title,messages,loading,actions}:Props) {
   return <div className="imessage-device">
     <header className="imessage-header"><div className="imessage-avatar">{title.slice(0,1).toUpperCase()}</div><strong>{title}</strong><small>iMessage · Fictional conversation</small></header>
     <div className="imessage-thread">
+      {messages.length > 0 && <div className="imessage-date">{new Date(messages[0].createdAt).toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"})}</div>}
       {loading && <Empty loading label="messages"/>}
       {!loading && !messages.length && <Empty loading={false}/>}
       {messages.map(message => <article className={"imessage-row "+message.direction} key={message.id}>
         <EditableBody message={message} actions={actions}/>
-        <small>{message.author} · {new Date(message.createdAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</small>
+        <small>{new Date(message.createdAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</small>
+        {message.direction === "outgoing" && <span className="imessage-delivery">Delivered</span>}
         <MessageActions message={message} actions={actions}/>
       </article>)}
     </div>
@@ -82,7 +84,7 @@ function WhatsAppRenderer({title,messages,loading,actions}:Props) {
       {loading && <Empty loading/>}{!loading && !messages.length && <Empty loading={false}/>}
       {messages.map(message=><article className={"wa-row "+message.direction} key={message.id}>
         <EditableBody message={message} actions={actions}/>
-        <div className="wa-meta"><small>{message.author} · {new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small>{message.direction==="outgoing" && <CheckCheck size={13}/>}</div>
+        <div className="wa-meta"><small>{new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small>{message.direction==="outgoing" && <CheckCheck size={13}/>}</div>
         <MessageActions message={message} actions={actions}/>
       </article>)}
     </div><footer className="wa-compose"><Paperclip size={17}/><span>Message</span><Camera size={17}/><Send size={17}/></footer>
@@ -96,7 +98,7 @@ function TelegramRenderer({title,messages,loading,actions}:Props) {
     <div className="tg-thread"><div className="tg-day">Today</div>
       {loading && <Empty loading/>}{!loading && !messages.length && <Empty loading={false}/>}
       {messages.map(message=><article className={"tg-row "+message.direction} key={message.id}>
-        <div className="tg-author">{message.author}</div><EditableBody message={message} actions={actions}/>
+        <EditableBody message={message} actions={actions}/>
         <div className="tg-meta">{new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}{message.direction==="outgoing" && <CheckCheck size={12}/>}</div>
         <MessageActions message={message} actions={actions}/>
       </article>)}
@@ -111,7 +113,7 @@ function InstagramRenderer({title,messages,loading,actions}:Props) {
     <header className="ig-header"><span>‹</span><div className="ig-ring"><div>{title.slice(0,1).toUpperCase()}</div></div><div><strong>{title}</strong><small>fictional account</small></div><Phone size={18}/><Video size={18}/></header>
     <div className="ig-profile"><div className="ig-ring large"><div>{title.slice(0,1).toUpperCase()}</div></div><strong>{title}</strong><small>Instagram-style conversation</small><span>FICTIONAL PROFILE</span></div>
     <div className="ig-thread">{loading && <Empty loading/>}{!loading && !messages.length && <Empty loading={false}/>}
-      {messages.map(message=><article className={"ig-row "+message.direction} key={message.id}><div className="ig-author">{message.direction==="incoming" && title}</div><EditableBody message={message} actions={actions}/><small>{new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small><MessageActions message={message} actions={actions}/></article>)}
+      {messages.map(message=><article className={"ig-row "+message.direction} key={message.id}><EditableBody message={message} actions={actions}/><small>{new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small><MessageActions message={message} actions={actions}/></article>)}
     </div><footer className="ig-compose"><Camera size={18}/><span>Message…</span><Heart size={18}/><ImagePlusIcon/></footer>
     <div className="ig-disclosure">SCYLLA · FICTIONAL DM MOCKUP</div>
   </div>;
@@ -121,9 +123,9 @@ function ImagePlusIcon(){return <span aria-hidden="true">▧</span>;}
 function MessengerRenderer({title,messages,loading,actions}:Props) {
   return <div className="ms-device">
     <header className="ms-header"><span>‹</span><div className="ms-avatar">{title.slice(0,1).toUpperCase()}</div><div><strong>{title}</strong><small>Active now · fictional</small></div><Phone size={18}/><Video size={18}/><Info size={18}/></header>
-    <div className="ms-thread"><div className="ms-disclosure">End-to-end style preview · fictional content</div>
+    <div className="ms-thread"><div className="ms-disclosure">This is a fictional conversation</div>
       {loading && <Empty loading/>}{!loading && !messages.length && <Empty loading={false}/>}
-      {messages.map(message=><article className={"ms-row "+message.direction} key={message.id}><EditableBody message={message} actions={actions}/><small>{message.author} · {new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small><MessageActions message={message} actions={actions}/></article>)}
+      {messages.map(message=><article className={"ms-row "+message.direction} key={message.id}><EditableBody message={message} actions={actions}/><small>{new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small><MessageActions message={message} actions={actions}/></article>)}
     </div><footer className="ms-compose"><span>＋</span><span>Aa</span><Heart size={18}/><Send size={17}/></footer>
     <div className="ms-disclosure-bottom">FICTIONAL MESSENGER-STYLE PREVIEW</div>
   </div>;
@@ -134,7 +136,7 @@ function SnapchatRenderer({title,messages,loading,actions}:Props) {
     <header className="snap-header"><span>‹</span><div className="snap-avatar">{title.slice(0,1).toUpperCase()}</div><div><strong>{title}</strong><small>fictional friend</small></div><Video size={18}/><Phone size={18}/></header>
     <div className="snap-thread"><div className="snap-safety">Chat · Fictional mockup</div>
       {loading && <Empty loading/>}{!loading && !messages.length && <Empty loading={false}/>}
-      {messages.map(message=><article className={"snap-row "+message.direction} key={message.id}><div className="snap-snap-label">{message.direction==="incoming"?"CHAT":"SENT"} · {message.author}</div><EditableBody message={message} actions={actions}/><small>{new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small><MessageActions message={message} actions={actions}/></article>)}
+      {messages.map(message=><article className={"snap-row "+message.direction} key={message.id}><div className="snap-snap-label">{message.direction==="incoming"?"CHAT":"CHAT · SENT"}</div><EditableBody message={message} actions={actions}/><small className="snap-status">{message.direction==="incoming"?"Received":"Delivered"} · {new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small><MessageActions message={message} actions={actions}/></article>)}
     </div><footer className="snap-compose"><Camera size={20}/><span>Send a chat</span><span>🎤</span><SmileIcon/></footer>
     <div className="snap-disclosure">SCYLLA · NOT CONNECTED TO SNAPCHAT</div>
   </div>;
