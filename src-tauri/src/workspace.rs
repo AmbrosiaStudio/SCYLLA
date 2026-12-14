@@ -4,6 +4,16 @@ use uuid::Uuid;
 
 use crate::{history, projects::Message, AppState};
 
+const SUPPORTED_PLATFORMS: &[&str] = &[
+    "imessage", "x", "x_ios", "x_android",
+    "whatsapp", "whatsapp_ios", "whatsapp_android",
+    "telegram", "telegram_ios", "telegram_android",
+    "instagram", "instagram_ios", "instagram_android",
+    "messenger", "messenger_ios", "messenger_android",
+    "snapchat", "snapchat_ios", "snapchat_android",
+    "tinder", "instagram_story", "notification",
+];
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Conversation {
@@ -124,8 +134,7 @@ pub fn create_conversation(
         return Err("Conversation title must contain between 1 and 120 characters.".into());
     }
     let platform = platform.unwrap_or_else(|| "imessage".into());
-    let allowed = ["imessage", "x", "x_ios", "x_android", "whatsapp", "whatsapp_ios", "whatsapp_android", "telegram", "telegram_ios", "telegram_android", "instagram", "instagram_ios", "instagram_android", "messenger", "messenger_ios", "messenger_android", "snapchat", "snapchat_ios", "snapchat_android", "tinder", "instagram_story", "notification"];
-    if !allowed.contains(&platform.as_str()) {
+    if !SUPPORTED_PLATFORMS.contains(&platform.as_str()) {
         return Err("Unsupported conversation platform.".into());
     }
     let now = chrono::Utc::now().to_rfc3339();
@@ -292,6 +301,14 @@ mod tests {
             [], |row| row.get(0)
         ).expect("column count");
         assert_eq!(columns, 1);
+    }
+
+    #[test]
+    fn supports_independent_ios_and_android_device_targets() {
+        for platform in ["imessage", "x_ios", "x_android", "whatsapp_ios", "whatsapp_android", "telegram_ios", "telegram_android", "instagram_ios", "instagram_android", "messenger_ios", "messenger_android", "snapchat_ios", "snapchat_android"] {
+            assert!(SUPPORTED_PLATFORMS.contains(&platform), "missing {platform}");
+        }
+        assert!(!SUPPORTED_PLATFORMS.contains(&"unknown_android"));
     }
 
     #[test]
