@@ -1,4 +1,4 @@
-import { Heart, MoreHorizontal, Send, Phone, Video, Info, CheckCheck, Paperclip, Camera } from "lucide-react";
+import { Heart, MoreHorizontal, Send, Phone, Video, Info, CheckCheck, Paperclip, Camera, Mic, Smile, Image } from "lucide-react";
 
 export type RenderMessage = {
   id: string; author: string; body: string; direction: "incoming" | "outgoing";
@@ -26,6 +26,15 @@ function EditableBody({ message, actions }: { message: RenderMessage; actions: A
       <figure className={item.kind === "sticker" ? "message-sticker" : "message-media-figure"} key={item.id}><img className="message-media-image" src={item.url} alt={item.fileName}/>{item.kind === "sticker" && <figcaption>Sticker · fictional asset</figcaption>}</figure> :
       <div className="message-audio-card" key={item.id}><span>♫</span><div><strong>{item.fileName}</strong><small>Voice / audio attachment</small></div><audio controls preload="metadata" src={item.url}/></div>)}</>;
 }
+function dateLabel(value: string) {
+  const date = new Date(value);
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  if (date.toDateString() === today.toDateString()) return "Today";
+  if (date.toDateString() === yesterday.toDateString()) return "Yesterday";
+  return date.toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"});
+}
 function Empty({loading, label="conversation"}:{loading:boolean;label?:string}) {
   return <div className="renderer-empty">{loading ? "Loading "+label+"…" : "Nothing here yet. Add the first item below."}</div>;
 }
@@ -34,7 +43,7 @@ function IMessageRenderer({title,messages,loading,actions}:Props) {
   return <div className="imessage-device">
     <header className="imessage-header"><div className="imessage-avatar">{title.slice(0,1).toUpperCase()}</div><strong>{title}</strong><small>iMessage · Fictional conversation</small></header>
     <div className="imessage-thread">
-      {messages.length > 0 && <div className="imessage-date">{new Date(messages[0].createdAt).toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"})}</div>}
+      {messages.length > 0 && <div className="imessage-date">{dateLabel(messages[0].createdAt)}</div>}
       {loading && <Empty loading label="messages"/>}
       {!loading && !messages.length && <Empty loading={false}/>}
       {messages.map(message => <article className={"imessage-row "+message.direction} key={message.id}>
@@ -44,7 +53,7 @@ function IMessageRenderer({title,messages,loading,actions}:Props) {
         <MessageActions message={message} actions={actions}/>
       </article>)}
     </div>
-    <footer className="imessage-compose"><span>＋</span><span>iMessage</span><b>↑</b></footer>
+    <footer className="imessage-compose"><span>＋</span><span>iMessage</span><Mic size={17}/></footer>
   </div>;
 }
 
@@ -80,14 +89,14 @@ function WhatsAppRenderer({title,messages,loading,actions}:Props) {
   return <div className="wa-device">
     <header className="wa-header"><div className="wa-back">‹</div><div className="wa-avatar">{title.slice(0,1).toUpperCase()}</div><div className="wa-contact"><strong>{title}</strong><small>online · fictional profile</small></div><Video size={18}/><Phone size={17}/><MoreHorizontal size={18}/></header>
     <div className="wa-encryption">🔒 Messages are fictional and stored only in this project.</div>
-    <div className="wa-thread"><div className="wa-date">TODAY</div>
+    <div className="wa-thread">{messages.length > 0 && <div className="wa-date">{dateLabel(messages[0].createdAt)}</div>}
       {loading && <Empty loading/>}{!loading && !messages.length && <Empty loading={false}/>}
       {messages.map(message=><article className={"wa-row "+message.direction} key={message.id}>
         <EditableBody message={message} actions={actions}/>
         <div className="wa-meta"><small>{new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small>{message.direction==="outgoing" && <CheckCheck size={13}/>}</div>
         <MessageActions message={message} actions={actions}/>
       </article>)}
-    </div><footer className="wa-compose"><Paperclip size={17}/><span>Message</span><Camera size={17}/><Send size={17}/></footer>
+    </div><footer className="wa-compose"><Paperclip size={17}/><span>Message</span><Camera size={17}/><Mic size={18}/></footer>
     <div className="wa-disclosure">SCYLLA · WHATSAPP-STYLE FICTIONAL MOCKUP</div>
   </div>;
 }
@@ -95,14 +104,14 @@ function WhatsAppRenderer({title,messages,loading,actions}:Props) {
 function TelegramRenderer({title,messages,loading,actions}:Props) {
   return <div className="tg-device">
     <header className="tg-header"><span>‹</span><div className="tg-avatar">{title.slice(0,1).toUpperCase()}</div><div><strong>{title}</strong><small>last seen recently · fictional</small></div><Phone size={17}/><MoreHorizontal size={18}/></header>
-    <div className="tg-thread"><div className="tg-day">Today</div>
+    <div className="tg-thread">{messages.length > 0 && <div className="tg-day">{dateLabel(messages[0].createdAt)}</div>}
       {loading && <Empty loading/>}{!loading && !messages.length && <Empty loading={false}/>}
       {messages.map(message=><article className={"tg-row "+message.direction} key={message.id}>
         <EditableBody message={message} actions={actions}/>
         <div className="tg-meta">{new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}{message.direction==="outgoing" && <CheckCheck size={12}/>}</div>
         <MessageActions message={message} actions={actions}/>
       </article>)}
-    </div><footer className="tg-compose"><span>＋</span><span>Message</span><SmileIcon/><Send size={17}/></footer>
+    </div><footer className="tg-compose"><Smile size={17}/><span>Message</span><Paperclip size={17}/><Mic size={18}/></footer>
     <div className="tg-disclosure">FICTIONAL TELEGRAM-STYLE PREVIEW · NOT CONNECTED</div>
   </div>;
 }
@@ -114,7 +123,7 @@ function InstagramRenderer({title,messages,loading,actions}:Props) {
     <div className="ig-profile"><div className="ig-ring large"><div>{title.slice(0,1).toUpperCase()}</div></div><strong>{title}</strong><small>Instagram-style conversation</small><span>FICTIONAL PROFILE</span></div>
     <div className="ig-thread">{loading && <Empty loading/>}{!loading && !messages.length && <Empty loading={false}/>}
       {messages.map(message=><article className={"ig-row "+message.direction} key={message.id}><EditableBody message={message} actions={actions}/><small>{new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small><MessageActions message={message} actions={actions}/></article>)}
-    </div><footer className="ig-compose"><Camera size={18}/><span>Message…</span><Heart size={18}/><ImagePlusIcon/></footer>
+    </div><footer className="ig-compose"><Camera size={18}/><span>Message…</span><Mic size={18}/><Image size={18}/></footer>
     <div className="ig-disclosure">SCYLLA · FICTIONAL DM MOCKUP</div>
   </div>;
 }
@@ -126,7 +135,7 @@ function MessengerRenderer({title,messages,loading,actions}:Props) {
     <div className="ms-thread"><div className="ms-disclosure">This is a fictional conversation</div>
       {loading && <Empty loading/>}{!loading && !messages.length && <Empty loading={false}/>}
       {messages.map(message=><article className={"ms-row "+message.direction} key={message.id}><EditableBody message={message} actions={actions}/><small>{new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small><MessageActions message={message} actions={actions}/></article>)}
-    </div><footer className="ms-compose"><span>＋</span><span>Aa</span><Heart size={18}/><Send size={17}/></footer>
+    </div><footer className="ms-compose"><span>＋</span><span>Aa</span><Mic size={18}/><Image size={18}/><Heart size={18}/></footer>
     <div className="ms-disclosure-bottom">FICTIONAL MESSENGER-STYLE PREVIEW</div>
   </div>;
 }
