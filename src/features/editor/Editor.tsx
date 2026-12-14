@@ -369,7 +369,7 @@ export default function Editor({ project, onBack }: Props) {
             }}/>
             <input ref={stickerInputRef} className="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => {
               const file = event.target.files?.[0];
-              if (file && file.size > 0 && file.size <= 20 * 1024 * 1024) setPendingFiles((current) => [...current, {file, kind:"sticker"}].slice(0, 5));
+              if (file && file.size > 0 && file.size <= 20 * 1024 * 1024) setPendingFiles((current) => [...current, {file, kind:"sticker" as const}].slice(0, 5));
               else if (file) setError("Sticker must be smaller than 20 MB.");
               event.target.value = "";
             }}/>
