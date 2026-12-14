@@ -124,7 +124,7 @@ pub fn create_conversation(
         return Err("Conversation title must contain between 1 and 120 characters.".into());
     }
     let platform = platform.unwrap_or_else(|| "imessage".into());
-    let allowed = ["imessage", "x", "whatsapp", "telegram", "instagram", "messenger", "snapchat", "tinder", "instagram_story", "notification"];
+    let allowed = ["imessage", "x", "x_ios", "x_android", "whatsapp", "whatsapp_ios", "whatsapp_android", "telegram", "telegram_ios", "telegram_android", "instagram", "instagram_ios", "instagram_android", "messenger", "messenger_ios", "messenger_android", "snapchat", "snapchat_ios", "snapchat_android", "tinder", "instagram_story", "notification"];
     if !allowed.contains(&platform.as_str()) {
         return Err("Unsupported conversation platform.".into());
     }
@@ -144,6 +144,26 @@ pub fn create_conversation(
         params![item.id, item.project_id, item.title, item.platform, item.created_at, item.updated_at],
     ).map_err(|error| error.to_string())?;
     Ok(item)
+}
+
+#[tauri::command]
+pub fn update_conversation_platform(
+    state: tauri::State<'_, AppState>,
+    conversation_id: String,
+    platform: String,
+) -> Result<(), String> {
+    let allowed = ["imessage", "x", "x_ios", "x_android", "whatsapp", "whatsapp_ios", "whatsapp_android", "telegram", "telegram_ios", "telegram_android", "instagram", "instagram_ios", "instagram_android", "messenger", "messenger_ios", "messenger_android", "snapchat", "snapchat_ios", "snapchat_android", "tinder", "instagram_story", "notification"];
+    if !allowed.contains(&platform.as_str()) {
+        return Err("Unsupported conversation platform.".into());
+    }
+    let now = chrono::Utc::now().to_rfc3339();
+    let connection = state.database.lock().map_err(|_| "Database lock poisoned".to_string())?;
+    let changed = connection.execute(
+        "UPDATE conversations SET platform = ?1, updated_at = ?2 WHERE id = ?3",
+        params![platform, now, conversation_id],
+    ).map_err(|error| error.to_string())?;
+    if changed == 0 { return Err("Conversation does not exist.".into()); }
+    Ok(())
 }
 
 #[tauri::command]
