@@ -1,4 +1,4 @@
-import { Heart, MoreHorizontal, Send, Phone, Video, Info, CheckCheck, Paperclip, Camera, Mic, Smile, Image } from "lucide-react";
+import { Heart, MoreHorizontal, Send, Phone, Video, Info, CheckCheck, Paperclip, Camera, Mic, Smile, Image, Pencil, Trash2, History } from "lucide-react";
 
 export type RenderMessage = {
   id: string; author: string; body: string; direction: "incoming" | "outgoing";
@@ -11,17 +11,17 @@ type Props = { platform: string; title: string; messages: RenderMessage[]; loadi
 
 function MessageActions({ message, actions }: { message: RenderMessage; actions: Actions }) {
   return <div className="message-actions">
-    <button aria-label="Edit message" title="Edit message" onClick={() => { actions.setEditingId(message.id); actions.setEditingBody(message.body); }}>✎</button>
-    <button aria-label="Delete message" title="Delete message" onClick={() => actions.onDelete(message)}>×</button>
-    <button aria-label="View version history" title="Version history" onClick={() => actions.onHistory(message)}>↶</button>
+    <button type="button" aria-label="Edit message" title="Edit message" disabled={actions.saving} onClick={() => { actions.setEditingId(message.id); actions.setEditingBody(message.body); }}><Pencil size={12}/></button>
+    <button type="button" aria-label="Delete message" title="Delete message" disabled={actions.saving} onClick={() => actions.onDelete(message)}><Trash2 size={12}/></button>
+    <button type="button" aria-label="View version history" title="Version history" disabled={actions.saving} onClick={() => actions.onHistory(message)}><History size={12}/></button>
   </div>;
 }
 function EditableBody({ message, actions }: { message: RenderMessage; actions: Actions }) {
   if (actions.editingId === message.id) return <div className="message-edit-inline">
-    <textarea autoFocus rows={3} maxLength={10000} value={actions.editingBody} onChange={e => actions.setEditingBody(e.target.value)}/>
+    <textarea aria-label="Edit message text" autoFocus rows={3} maxLength={10000} value={actions.editingBody} onChange={e => actions.setEditingBody(e.target.value)}/>
     <div><button type="button" onClick={() => actions.setEditingId(null)}>Cancel</button><button type="button" disabled={!actions.editingBody.trim() || actions.saving} onClick={() => actions.onSave(message)}>Save</button></div>
   </div>;
-  return <>{message.body && <div className="message-bubble">{message.body}</div>}
+  return <>{message.body && <div className="message-bubble" dir="auto">{message.body}</div>}
     {message.media?.map(item => item.mimeType.startsWith("image/") ?
       <figure className={item.kind === "sticker" ? "message-sticker" : "message-media-figure"} key={item.id}><img className="message-media-image" src={item.url} alt={item.fileName}/>{item.kind === "sticker" && <figcaption>Sticker · fictional asset</figcaption>}</figure> :
       <div className="message-audio-card" key={item.id}><span>♫</span><div><strong>{item.fileName}</strong><small>Voice / audio attachment</small></div><audio controls preload="metadata" src={item.url}/></div>)}</>;
