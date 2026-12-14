@@ -29,10 +29,23 @@ function lines(ctx:CanvasRenderingContext2D,value:string,max:number):string[] {
   const words=value.split(/\s+/); const result:string[]=[]; let current="";
   for(const word of words) {
     const next=current?current+" "+word:word;
-    if(current && ctx.measureText(next).width>max) { result.push(current); current=word; } else current=next;
+    if(current && ctx.measureText(next).width>max) { result.push(current); current=word; }
+    else current=next;
+    if(ctx.measureText(current).width>max) {
+      let chunk="";
+      for(const character of Array.from(current)) {
+        const candidate=chunk+character;
+        if(chunk && ctx.measureText(candidate).width>max) { result.push(chunk); chunk=character; }
+        else chunk=candidate;
+      }
+      current=chunk;
+    }
   }
   if(current) result.push(current);
   return result.length?result:[""];
+}
+function isRtlText(value:string):boolean {
+  return /[\u0590-\u08ff]/.test(value);
 }
 function header(ctx:CanvasRenderingContext2D,title:string,platform:string,width:number,os:"ios"|"android") {
   const c=colors[platform];
@@ -97,7 +110,11 @@ export async function renderPlatformExport(options:PlatformExportOptions):Promis
   if(!ctx) throw new Error("Canvas is unavailable.");
   const contentWidth=width-180;
   ctx.font="500 25px Segoe UI, Arial";
-  const prepared=options.messages.map(message=>({message,wrapped:lines(ctx,message.body||"Attachment",contentWidth-64)}));
+  const prepared=options.messages.map(message=>{
+    const rtl=isRtlText(message.body);
+    ctx.direction=rtl?"rtl":"ltr";
+    return {message,rtl,wrapped:lines(ctx,message.body||"Attachment",contentWidth-64)};
+  });
   const cardHeights=prepared.map(({message,wrapped})=>Math.max(112,wrapped.length*37+72)+(message.media??[]).reduce((sum,item)=>{const image=options.loaded?.get(item.id);return sum+(image?Math.min(420,640*image.height/image.width)+18:78);},0));
   const rowSpacing=options.platform==="x"?58:24;
   const height=Math.min(8000,Math.max(1120,220+cardHeights.reduce((sum,n)=>sum+n+rowSpacing,0)+100));
@@ -106,7 +123,7 @@ export async function renderPlatformExport(options:PlatformExportOptions):Promis
   ctx.fillStyle=c.background; ctx.fillRect(0,0,width,height);
   header(ctx,options.title,options.platform,width,options.os??"ios");
   let y=190;
-  for(const {message,wrapped} of prepared) {
+  for(const {message,rtl,wrapped} of prepared) {
     const isOut=message.direction==="outgoing";
     const textHeight=wrapped.length*37;
     ctx.font="500 25px Segoe UI, Arial";
@@ -127,11 +144,15 @@ export async function renderPlatformExport(options:PlatformExportOptions):Promis
         options.platform==="messenger"?(os==="ios"?22:16):22;
       rounded(ctx,x,y,bubbleWidth,h,radius,isOut?c.outgoing:c.incoming);
     }
-    ctx.fillStyle=options.platform==="imessage"&&isOut?"#fff":options.platform==="messenger"&&isOut?"#fff":c.ink;
+    ctx.fillStyle=isOut&&["imessage","messenger","x"].includes(options.platform)?"#fff":c.ink;
     ctx.font="700 18px Segoe UI, Arial";
     if(options.platform==="telegram"||options.platform==="snapchat") ctx.fillText(message.author,x+25,y+28);
     ctx.font="500 25px Segoe UI, Arial";
-    wrapped.forEach((line,i)=>ctx.fillText(line,x+25,y+(options.platform==="telegram"||options.platform==="snapchat"?62:49)+i*37));
+    ctx.direction=rtl?"rtl":"ltr";
+    ctx.textAlign=rtl?"right":"left";
+    wrapped.forEach((line,i)=>ctx.fillText(line,rtl?x+bubbleWidth-25:x+25,y+(options.platform==="telegram"||options.platform==="snapchat"?62:49)+i*37));
+    ctx.direction="ltr";
+    ctx.textAlign="left";
     ctx.fillStyle=options.platform==="imessage"&&isOut?"#e8f4ff":c.muted;
     ctx.font="15px Segoe UI, Arial";ctx.textAlign="right";
     ctx.fillText(new Date(message.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}),x+bubbleWidth-18,y+h-12);
