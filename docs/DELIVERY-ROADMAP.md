@@ -26,7 +26,7 @@ This is an execution checklist, not a claim that the listed work is already impl
 - [x] Direct message editing and deletion.
 - [x] Session-scoped undo/redo and Ctrl+Z/Ctrl+Y shortcuts.
 - [x] Database revision records for message edits/deletions.
-- [ ] Persistent undo/redo across restarts and visible version history.
+- [x] Persistent undo/redo across restarts and a visible message revision log.
 - [ ] Selectable canvas elements, reorder, reactions and delivery states.
 - [ ] Keyboard navigation, multi-select, context menus and full accessibility review.
 
@@ -41,11 +41,11 @@ This is an execution checklist, not a claim that the listed work is already impl
 - [x] Local image and audio asset storage with a 20 MB per-file limit.
 - [x] Attachments linked to messages and previewed in the editor.
 - [x] GIF/WebP/PNG/JPEG and common audio formats.
-- [ ] Crop/fit/position controls, sticker packs, stories, notes and notification layouts.
+- [x] Instagram Story and fictional lock-screen notification renderers.\n- [ ] Crop/fit/position controls, reusable sticker packs and notes.
 - [ ] Asset cleanup and import/export backup tests.
 
 ## Phase 5 — Export and quality
-- [x] Deterministic canvas-based PNG/JPEG export at 2× scale.
+- [x] Deterministic canvas-based PNG/JPEG export at 2× scale, including image attachments and audio placeholders.
 - [x] Long-conversation vertical export with platform-specific color/layout profiles.
 - [ ] Export presets, custom dimensions, transparency, crop and quality UI.
 - [ ] Visual regression suite, cross-DPI and accessibility checks.

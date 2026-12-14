@@ -48,6 +48,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: npm install
       - run: npm run tauri build
+      - name: Install, launch and uninstall smoke tests
+        shell: pwsh
+        run: ./scripts/windows-installer-smoke.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: SCYLLA-Windows-Installers

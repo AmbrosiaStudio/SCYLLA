@@ -96,6 +96,36 @@ fn status_for(connection: &Connection, conversation_id: &str) -> Result<HistoryS
     Ok(HistoryStatus { can_undo, can_redo, cursor, latest_sequence: latest })
 }
 
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MessageRevision {
+    pub id: String,
+    pub message_id: String,
+    pub body: String,
+    pub author: String,
+    pub direction: String,
+    pub operation: String,
+    pub created_at: String,
+}
+
+#[tauri::command]
+pub fn list_message_revisions(
+    state: tauri::State<'_, AppState>,
+    message_id: String,
+) -> Result<Vec<MessageRevision>, String> {
+    let connection = state.database.lock().map_err(|_| "Database lock poisoned".to_string())?;
+    let mut statement = connection.prepare(
+        "SELECT id, message_id, body, author, direction, operation, created_at
+         FROM message_revisions WHERE message_id = ?1 ORDER BY created_at DESC LIMIT 50"
+    ).map_err(|error| error.to_string())?;
+    let rows = statement.query_map([message_id], |row| Ok(MessageRevision {
+        id: row.get(0)?, message_id: row.get(1)?, body: row.get(2)?, author: row.get(3)?,
+        direction: row.get(4)?, operation: row.get(5)?, created_at: row.get(6)?,
+    })).map_err(|error| error.to_string())?;
+    rows.collect::<Result<Vec<_>, _>>().map_err(|error| error.to_string())
+}
+
 #[tauri::command]
 pub fn history_status(state: tauri::State<'_, AppState>, conversation_id: String) -> Result<HistoryStatus, String> {
     let connection = state.database.lock().map_err(|_| "Database lock poisoned".to_string())?;

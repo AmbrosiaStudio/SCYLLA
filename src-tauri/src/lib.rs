@@ -46,6 +46,7 @@ pub fn run() {
             workspace::delete_message,
             editing::list_conversation_messages,
             editing::add_conversation_message,
+            history::list_message_revisions,
             history::history_status,
             history::undo_message_action,
             history::redo_message_action,

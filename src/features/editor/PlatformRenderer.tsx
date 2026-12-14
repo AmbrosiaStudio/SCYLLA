@@ -6,13 +6,13 @@ export type RenderMessage = {
 };
 type Actions = { editingId: string | null; editingBody: string; setEditingId: (id: string | null) => void;
   setEditingBody: (value: string) => void; onSave: (message: RenderMessage) => void;
-  onDelete: (message: RenderMessage) => void; saving: boolean };
+  onDelete: (message: RenderMessage) => void; onHistory: (message: RenderMessage) => void; saving: boolean };
 type Props = { platform: string; title: string; messages: RenderMessage[]; loading: boolean; actions: Actions };
 
 function MessageActions({ message, actions }: { message: RenderMessage; actions: Actions }) {
   return <div className="message-actions">
     <button aria-label="Edit message" title="Edit message" onClick={() => { actions.setEditingId(message.id); actions.setEditingBody(message.body); }}>✎</button>
-    <button aria-label="Delete message" title="Delete message" onClick={() => actions.onDelete(message)}>×</button>
+    <button aria-label="Delete message" title="Delete message" onClick={() => actions.onDelete(message)}>×</button><button aria-label="View version history" title="Version history" onClick={() => actions.onHistory(message)}>↶</button>
   </div>;
 }
 function EditableBody({ message, actions }: { message: RenderMessage; actions: Actions }) {
@@ -81,8 +81,41 @@ function SocialRenderer({platform,title,messages,loading,actions}:Props) {
     <footer className="social-compose"><span>＋</span><span>Message…</span><Send size={16}/></footer>
   </div>;
 }
-export default function PlatformRenderer(props:Props) {
+
+function StoryRenderer({title,messages,loading,actions}:Props) {
+  const latest=messages[messages.length-1];
+  const image=latest?.media?.find(item=>item.mimeType.startsWith("image/"));
+  return <div className="story-device">
+    <div className="story-progress"><i/></div>
+    <header><div className="social-avatar">{title.slice(0,1).toUpperCase()}</div><strong>{title}</strong><span>· 2h</span><MoreHorizontal size={17}/></header>
+    <div className="story-stage">
+      {image && <img src={image.url} alt={image.fileName}/>}
+      <div className="story-copy">{latest?.body || "Your story begins here."}</div>
+      <span className="story-disclosure">SCYLLA · FICTIONAL STORY</span>
+    </div>
+    <footer>Reply to story… <span>♡</span></footer>
+    {latest && <div className="story-actions"><MessageActions message={latest} actions={actions}/></div>}
+    {loading && <div className="story-loading">Loading story…</div>}
+  </div>;
+}
+function NotificationRenderer({title,messages,loading,actions}:Props) {
+  return <div className="notification-device">
+    <div className="notification-wallpaper"><div className="notification-clock">9:41</div><div className="notification-date">Monday, December 14</div></div>
+    <div className="notification-stack">
+      <div className="notification-disclosure">FICTIONAL NOTIFICATION MOCKUP</div>
+      {loading && <div className="renderer-empty">Loading notifications…</div>}
+      {!loading && !messages.length && <div className="renderer-empty">No notifications yet.</div>}
+      {messages.map((message,index)=><article className="notification-card" key={message.id}>
+        <div className="notification-app-icon">{title.slice(0,1).toUpperCase()}</div>
+        <div className="notification-copy"><div><strong>{title}</strong><small>{index+1}m ago</small></div><p>{message.body}</p><span>{message.author}</span></div>
+        <MessageActions message={message} actions={actions}/>
+      </article>)}
+    </div>
+    <footer>SCYLLA · Notifications are fictional and are not sent to any device.</footer>
+  </div>;
+}
+\nexport default function PlatformRenderer(props:Props) {
   if (props.platform === "imessage") return <IMessageRenderer {...props}/>;
-  if (props.platform === "x") return <XRenderer {...props}/>;
+  if (props.platform === "x") return <XRenderer {...props}/>;\n  if (props.platform === "instagram_story") return <StoryRenderer {...props}/>;\n  if (props.platform === "notification") return <NotificationRenderer {...props}/>;
   return <SocialRenderer {...props}/>;
 }

@@ -3,7 +3,7 @@ import type { FormEvent, KeyboardEvent } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import {
   ArrowLeft, ChevronDown, ImagePlus, MoreHorizontal, Paperclip, Send,
-  Smile, Plus, X, MessageSquare, Undo2, Redo2, Download,
+  Smile, Plus, Pencil, Trash2, Check, X, MessageSquare, Undo2, Redo2, Download,
 } from "lucide-react";
 import PlatformRenderer from "./PlatformRenderer";
 import { downloadBlob, renderConversationImage } from "./export";
@@ -15,12 +15,13 @@ type Character = { id: string; projectId: string; displayName: string; handle: s
 type MediaAsset = { id: string; projectId: string; conversationId: string; messageId: string; fileName: string; mimeType: string; sizeBytes: number; createdAt: string };
 type MessageMedia = { id: string; url: string; mimeType: string; fileName: string };
 type HistoryStatus = { canUndo: boolean; canRedo: boolean; cursor: number; latestSequence: number };
+type MessageRevision = { id: string; messageId: string; body: string; author: string; direction: string; operation: string; createdAt: string };
 type Props = { project: Project; onBack: () => void };
 const platforms = [
   { value: "imessage", label: "iMessage" }, { value: "x", label: "X" },
   { value: "whatsapp", label: "WhatsApp" }, { value: "telegram", label: "Telegram" },
   { value: "instagram", label: "Instagram" }, { value: "messenger", label: "Messenger" },
-  { value: "snapchat", label: "Snapchat" }, { value: "tinder", label: "Tinder" },
+  { value: "snapchat", label: "Snapchat" }, { value: "tinder", label: "Tinder" }, { value: "instagram_story", label: "Instagram Story" }, { value: "notification", label: "Notification" },
 ];
 
 export default function Editor({ project, onBack }: Props) {
@@ -51,6 +52,8 @@ export default function Editor({ project, onBack }: Props) {
   const [canUndo, setCanUndo] = useState(false);
   const [canRedo, setCanRedo] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [revisionMessageId, setRevisionMessageId] = useState<string | null>(null);
+  const [revisions, setRevisions] = useState<MessageRevision[]>([]);
 
   function commitMessages(update: (current: Message[]) => Message[]) {
     setMessages(update);
@@ -61,6 +64,14 @@ export default function Editor({ project, onBack }: Props) {
     setCanUndo(status.canUndo);
     setCanRedo(status.canRedo);
   }, []);
+
+  async function showRevisions(message: { id: string }) {
+    try {
+      const rows = await invoke<MessageRevision[]>("list_message_revisions", { messageId: message.id });
+      setRevisionMessageId(message.id);
+      setRevisions(rows);
+    } catch (cause) { setError(String(cause)); }
+  }
 
   async function undo() {
     if (!activeConversation || !canUndo || saving) return;
@@ -329,9 +340,17 @@ export default function Editor({ project, onBack }: Props) {
                 editingId, editingBody, setEditingId, setEditingBody,
                 onSave: (message) => { void saveMessage(message as Message); },
                 onDelete: (message) => { void removeMessage(message as Message); },
+                onHistory: (message) => { void showRevisions(message); },
                 saving,
               }}
             />
+            {revisionMessageId && <section className="revision-panel" aria-label="Message version history">
+              <header><strong>Version history</strong><button type="button" onClick={() => setRevisionMessageId(null)} aria-label="Close history">×</button></header>
+              {revisions.length === 0 ? <p>No earlier revisions are recorded for this message.</p> : revisions.map((revision) => <article key={revision.id}>
+                <div><strong>{revision.operation === "delete" ? "Deleted version" : "Previous version"}</strong><small>{new Date(revision.createdAt).toLocaleString()}</small></div>
+                <p>{revision.body}</p><small>{revision.author} · {revision.direction}</small>
+              </article>)}
+            </section>}
           </div>
           <form className="message-composer" onSubmit={sendMessage}>
             <div className="composer-topline"><strong>Message editor</strong><span>Enter to send · Shift + Enter for a new line</span></div>

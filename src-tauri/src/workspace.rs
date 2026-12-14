@@ -124,7 +124,7 @@ pub fn create_conversation(
         return Err("Conversation title must contain between 1 and 120 characters.".into());
     }
     let platform = platform.unwrap_or_else(|| "imessage".into());
-    let allowed = ["imessage", "x", "whatsapp", "telegram", "instagram", "messenger", "snapchat", "tinder"];
+    let allowed = ["imessage", "x", "whatsapp", "telegram", "instagram", "messenger", "snapchat", "tinder", "instagram_story", "notification"];
     if !allowed.contains(&platform.as_str()) {
         return Err("Unsupported conversation platform.".into());
     }
