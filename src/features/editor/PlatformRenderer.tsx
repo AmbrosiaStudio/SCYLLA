@@ -1,4 +1,4 @@
-import { Heart, MoreHorizontal, Send, Phone, Video, Info, CheckCheck, Paperclip, Camera, Mic, Smile, Image, Pencil, Trash2, History } from "lucide-react";
+import { Heart, MoreHorizontal, Send, Phone, Video, Info, CheckCheck, Paperclip, Camera, Mic, Smile, Image, Pencil, Trash2, History, Search } from "lucide-react";
 
 export type RenderMessage = {
   id: string; author: string; body: string; direction: "incoming" | "outgoing";
@@ -122,6 +122,21 @@ function InstagramRenderer({title,messages,loading,actions}:Props) {
     </div><footer className="ig-compose"><Camera size={18}/><span>Message…</span><Mic size={18}/><Image size={18}/></footer>
   </div>;
 }
+function KakaoTalkRenderer({title,messages,loading,actions}:Props) {
+ return <div className="kakao-device">
+  <header className="kakao-header"><span className="kakao-back">‹</span><div className="kakao-contact-avatar">{title.slice(0,1).toUpperCase()}</div><div className="kakao-contact"><strong>{title}</strong><small>1:1 Chat · fictional</small></div><Search size={17}/><MoreHorizontal size={19}/></header>
+  <div className="kakao-date">{messages.length?dateLabel(messages[0].createdAt):dateLabel(new Date().toISOString())}</div>
+  <div className="kakao-thread">
+   {loading&&<Empty loading label="KakaoTalk messages"/>}{!loading&&!messages.length&&<Empty loading={false}/>}
+   {messages.map(message=><article className={"kakao-row "+message.direction} key={message.id}>
+    {message.direction==="incoming"&&<div className="kakao-message-avatar">{message.author.slice(0,1).toUpperCase()}</div>}
+    <div className="kakao-message-body">{message.direction==="incoming"&&<small className="kakao-author">{message.author}</small>}<EditableBody message={message} actions={actions}/><small className="kakao-time">{new Date(message.createdAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</small><MessageActions message={message} actions={actions}/></div>
+   </article>)}
+  </div>
+  <footer className="kakao-compose"><span>＋</span><span>Message</span><Smile size={18}/><Paperclip size={17}/><Send size={17}/></footer>
+  <div className="kakao-disclosure">SCYLLA · FICTIONAL CHAT</div>
+ </div>;
+}
 function MessengerRenderer({title,messages,loading,actions}:Props) {
   return <div className="ms-device">
     <header className="ms-header"><span>‹</span><div className="ms-avatar">{title.slice(0,1).toUpperCase()}</div><div><strong>{title}</strong><small>Active now · fictional</small></div><Phone size={18}/><Video size={18}/><Info size={18}/></header>
@@ -185,6 +200,7 @@ export default function PlatformRenderer(props:Props) {
     case "whatsapp": renderer = <WhatsAppRenderer {...normalized}/>; break;
     case "telegram": renderer = <TelegramRenderer {...normalized}/>; break;
     case "instagram": renderer = <InstagramRenderer {...normalized}/>; break;
+    case "kakaotalk": renderer = <KakaoTalkRenderer {...normalized}/>; break;
     case "messenger": renderer = <MessengerRenderer {...normalized}/>; break;
     case "snapchat": renderer = <SnapchatRenderer {...normalized}/>; break;
     case "tinder": renderer = <TinderRenderer {...normalized}/>; break;
