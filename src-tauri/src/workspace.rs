@@ -9,6 +9,7 @@ const SUPPORTED_PLATFORMS: &[&str] = &[
     "whatsapp", "whatsapp_ios", "whatsapp_android",
     "telegram", "telegram_ios", "telegram_android",
     "instagram", "instagram_ios", "instagram_android",
+    "kakaotalk_ios", "kakaotalk_android",
     "messenger", "messenger_ios", "messenger_android",
     "snapchat", "snapchat_ios", "snapchat_android",
     "tinder", "instagram_story", "notification",
