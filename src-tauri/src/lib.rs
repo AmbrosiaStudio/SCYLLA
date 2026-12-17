@@ -3,6 +3,7 @@ mod history;
 mod media;
 mod projects;
 mod profiles;
+mod social;
 mod workspace;
 
 use std::{path::PathBuf, sync::Mutex};
@@ -29,6 +30,7 @@ pub fn run() {
             projects::initialize(&connection)?;
             profiles::initialize(&connection)?;
             workspace::initialize(&connection)?;
+            social::initialize(&connection)?;
             history::initialize(&connection)?;
             media::initialize(&connection)?;
             app.manage(AppState { database: Mutex::new(connection), media_dir });
@@ -49,6 +51,9 @@ pub fn run() {
             workspace::delete_conversation,
             workspace::list_characters,
             workspace::create_character,
+            social::get_workspace_document,
+            social::save_workspace_document,
+            social::update_character_profile,
             workspace::update_message,
             workspace::delete_message,
             editing::list_conversation_messages,
