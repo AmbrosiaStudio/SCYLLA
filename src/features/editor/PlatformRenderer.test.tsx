@@ -29,6 +29,7 @@ const renderers = [
   ["whatsapp", ".wa-device"],
   ["telegram", ".tg-device"],
   ["instagram", ".ig-device"],
+  ["kakaotalk_ios", ".kakao-device"],
   ["messenger", ".ms-device"],
   ["snapchat", ".snap-device"],
   ["tinder", ".td-device"],
