@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import {
   BadgeCheck, CalendarClock, Check, ChevronDown, Instagram,
-  LockKeyhole, MessageCircle, Network, Plus, Send, Settings2, ShieldCheck,
+  LockKeyhole, MessageCircle, Network, Plus, Send, Settings2,
   Sparkles, Trash2, Twitter, UserRound, X,
 } from "lucide-react";
 
