@@ -25,6 +25,7 @@ const platforms = [
   { value: "whatsapp_ios", label: "WhatsApp · iOS" }, { value: "whatsapp_android", label: "WhatsApp · Android" },
   { value: "telegram_ios", label: "Telegram · iOS" }, { value: "telegram_android", label: "Telegram · Android" },
   { value: "instagram_ios", label: "Instagram · iOS" }, { value: "instagram_android", label: "Instagram · Android" },
+  { value: "kakaotalk_ios", label: "KakaoTalk · iOS" }, { value: "kakaotalk_android", label: "KakaoTalk · Android" },
   { value: "messenger_ios", label: "Messenger · iOS" }, { value: "messenger_android", label: "Messenger · Android" },
   { value: "snapchat_ios", label: "Snapchat · iOS" }, { value: "snapchat_android", label: "Snapchat · Android" },
   { value: "tinder", label: "Tinder · iOS-style" }, { value: "instagram_story", label: "Instagram Story · iOS-style" }, { value: "notification", label: "Notification · iOS-style" },
