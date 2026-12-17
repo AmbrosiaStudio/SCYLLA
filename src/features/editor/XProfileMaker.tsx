@@ -5,7 +5,7 @@ type Post={id:string;text:string;date:string;replies:string;reposts:string;likes
 type Profile={displayName:string;handle:string;bio:string;location:string;website:string;joined:string;followers:string;following:string;verified:boolean;avatar:string;banner:string;posts:Post[]};
 type Project={id:string;name:string};
 const empty:Profile={displayName:"Your fictional profile",handle:"fictionaluser",bio:"A little about this character. Built in SCYLLA.",location:"Somewhere online",website:"example.com",joined:"December 2026",followers:"12.8K",following:"420",verified:false,avatar:"",banner:"",posts:[{id:"p1",text:"A first post for this fictional profile. What should happen next?",date:"2h",replies:"12",reposts:"8",likes:"126"}]};
-const initials=(s:string)=>s.trim().split(/\\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"X";
+const initials=(s:string)=>s.trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"X";
 function imageData(file:File):Promise<string>{if(!["image/png","image/jpeg","image/webp","image/gif"].includes(file.type))return Promise.reject(Error("Use PNG, JPEG, WebP or GIF images."));if(file.size>5*1024*1024)return Promise.reject(Error("Images must be 5 MB or smaller."));return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>typeof r.result==="string"?ok(r.result):no(Error("Image read failed."));r.onerror=()=>no(Error("Image read failed."));r.readAsDataURL(file);});}
 function loadImage(src:string):Promise<HTMLImageElement>{return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error("Image could not be loaded."));i.src=src;});}
 async function saveCanvas(canvas:HTMLCanvasElement,name:string){const blob=await new Promise<Blob>((ok,no)=>canvas.toBlob(v=>v?ok(v):no(Error("PNG encoding failed")),"image/png"));const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -17,7 +17,7 @@ async function exportProfilePng(p:Profile){
  x.fillStyle="#eff3f4";x.beginPath();x.roundRect(290,164,84,34,18);x.fill();x.fillStyle="#0f1419";x.font="700 12px Arial";x.fillText("Follow",310,186);
  x.fillStyle="#e7e9ea";x.font="700 18px Arial";x.fillText(p.displayName||"Profile name",16,275);if(p.verified){x.fillStyle="#1d9bf0";x.font="16px Arial";x.fillText("✓",Math.min(300,22+(p.displayName.length*9)),275);}
  x.fillStyle="#71767b";x.font="12px Arial";x.fillText("@"+(p.handle||"username"),16,296);
- x.fillStyle="#e7e9ea";x.font="12px Arial";let lines=p.bio.split(/\\s+/),line="",y=322;for(const word of lines){const next=line?line+" "+word:word;if(x.measureText(next).width>356&&line){x.fillText(line,16,y);y+=18;line=word;}else line=next;}if(line)x.fillText(line,16,y);
+ x.fillStyle="#e7e9ea";x.font="12px Arial";let lines=p.bio.split(/\s+/),line="",y=322;for(const word of lines){const next=line?line+" "+word:word;if(x.measureText(next).width>356&&line){x.fillText(line,16,y);y+=18;line=word;}else line=next;}if(line)x.fillText(line,16,y);
  x.fillStyle="#71767b";x.font="10px Arial";x.fillText([p.location,p.website,"Joined "+p.joined].filter(Boolean).join(" · ").slice(0,58),16,y+25);
  x.fillStyle="#e7e9ea";x.font="700 12px Arial";x.fillText(p.following+" Following",16,y+51);x.fillText(p.followers+" Followers",116,y+51);
  x.strokeStyle="#2f3338";x.beginPath();x.moveTo(0,y+72);x.lineTo(w,y+72);x.stroke();x.fillStyle="#71767b";x.font="700 11px Arial";x.fillText("Posts",16,y+94);
@@ -28,7 +28,7 @@ async function exportPostPng(p:Profile,post:Post){
  const scale=3,w=390,h=390,c=document.createElement("canvas");c.width=w*scale;c.height=h*scale;const x=c.getContext("2d");if(!x)throw Error("Canvas unavailable");x.scale(scale,scale);x.fillStyle="#000";x.fillRect(0,0,w,h);
  if(p.avatar){const i=await loadImage(p.avatar);x.save();x.beginPath();x.arc(37,39,21,0,Math.PI*2);x.clip();x.drawImage(i,16,18,42,42);x.restore();}else{x.fillStyle="#39404b";x.beginPath();x.arc(37,39,21,0,Math.PI*2);x.fill();x.fillStyle="#fff";x.font="700 13px Arial";x.textAlign="center";x.fillText(initials(p.displayName),37,44);x.textAlign="left";}
  x.fillStyle="#e7e9ea";x.font="700 14px Arial";x.fillText(p.displayName||"Character",68,34);x.fillStyle="#71767b";x.font="11px Arial";x.fillText("@"+(p.handle||"fictional")+" · "+post.date,68,51);
- x.fillStyle="#e7e9ea";x.font="15px Arial";const words=post.text.split(/\\s+/);let line="",y=91;for(const word of words){const next=line?line+" "+word:word;if(x.measureText(next).width>350&&line){x.fillText(line,16,y);y+=23;line=word;}else line=next;}if(line)x.fillText(line,16,y);
+ x.fillStyle="#e7e9ea";x.font="15px Arial";const words=post.text.split(/\s+/);let line="",y=91;for(const word of words){const next=line?line+" "+word:word;if(x.measureText(next).width>350&&line){x.fillText(line,16,y);y+=23;line=word;}else line=next;}if(line)x.fillText(line,16,y);
  x.strokeStyle="#2f3338";x.beginPath();x.moveTo(16,310);x.lineTo(374,310);x.stroke();x.fillStyle="#71767b";x.font="11px Arial";x.fillText("◯ "+post.replies,18,336);x.fillText("↻ "+post.reposts,130,336);x.fillText("♡ "+post.likes,245,336);x.textAlign="center";x.font="9px Arial";x.fillText("SCYLLA · FICTIONAL POST MOCKUP",195,370);x.textAlign="left";
  await saveCanvas(c,(p.handle||"fictional")+"-post-"+post.id+".png");
 }
