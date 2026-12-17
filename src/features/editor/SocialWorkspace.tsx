@@ -127,6 +127,7 @@ export default function SocialWorkspace({ project }: Props) {
       </div>
       <div className="social-platform-switch"><button className={platform === "x" ? "active" : ""} onClick={() => setPlatform("x")}><Twitter size={15}/> X</button><button className={platform === "instagram" ? "active" : ""} onClick={() => setPlatform("instagram")}><Instagram size={15}/> Instagram</button></div>
     </div>
+    {character && <details className="social-character-identity"><summary>Shared character identity <span>Saved to character record</span></summary><div className="social-identity-fields"><label>Character name<input key={character.id + character.displayName} defaultValue={character.displayName} maxLength={80} onBlur={(e) => { const value = e.currentTarget.value.trim(); if (value && value !== character.displayName) void updateCharacter({ displayName: value }); }}/></label><label>Character photo URL<input key={character.id + (character.avatarPath ?? "")} defaultValue={character.avatarPath ?? ""} placeholder="https://…" onBlur={(e) => { const value = e.currentTarget.value.trim(); if (value !== (character.avatarPath ?? "")) void updateCharacter({ avatarPath: value || null }); }}/></label></div></details>}
     {!character && <div className="social-empty"><UserRound size={28}/><strong>No characters yet</strong><p>Add characters in the project editor, then build each one's separate social identity here.</p></div>}
     {character && view === "social" && <div className="social-columns">
       <div className="social-card profile-editor">
