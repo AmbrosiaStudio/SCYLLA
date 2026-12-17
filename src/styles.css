@@ -473,3 +473,24 @@
 .message-actions:hover,.message-actions:focus-within{opacity:1}
 .message-actions button{min-width:26px;min-height:26px}
 @media(min-width:701px) and (max-width:760px){.editor-left-panel{display:none}}
+
+
+/* KakaoTalk-inspired chat surface: distinct warm yellow native treatment. */
+.kakao-device{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:#abc4d7;color:#24252a;font-family:Arial,"Segoe UI",sans-serif}
+.kakao-header{height:58px;flex:0 0 58px;display:flex;align-items:center;gap:10px;padding:0 13px;background:#f7f7f7;border-bottom:1px solid #e6e6e6}
+.kakao-back{font-size:25px;line-height:1;color:#26272b}
+.kakao-contact-avatar,.kakao-message-avatar{width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;border-radius:12px;background:#e6c9b9;color:#51433d;font-size:12px;font-weight:700}
+.kakao-contact{display:grid;gap:3px;flex:1;min-width:0}.kakao-contact strong{font-size:12px}.kakao-contact small{font-size:9px;color:#92949a}
+.kakao-header>svg{color:#5d6067}
+.kakao-date{align-self:center;margin:14px 0 8px;padding:5px 10px;border-radius:14px;background:#849fb4;color:#fff;font-size:9px}
+.kakao-thread{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:10px 12px 18px}
+.kakao-row{display:flex;align-items:flex-end;gap:7px;max-width:90%}.kakao-row.incoming{align-self:flex-start}.kakao-row.outgoing{align-self:flex-end}
+.kakao-message-body{display:flex;align-items:flex-end;gap:5px;flex-wrap:wrap;min-width:0}.kakao-author{flex-basis:100%;font-size:9px;color:#4f5962}
+.kakao-device .message-bubble{max-width:100%;padding:9px 11px;border-radius:4px;background:#fff;color:#25262a;font-size:11px;line-height:1.45;box-shadow:0 1px 2px #34495a18}
+.kakao-row.outgoing .message-bubble{background:#fee500;color:#272400}
+.kakao-time{font-size:8px;color:#53616c;white-space:nowrap}
+.kakao-compose{height:53px;flex:0 0 53px;display:flex;align-items:center;gap:12px;padding:0 13px;background:#f7f7f7;border-top:1px solid #e2e2e2;color:#8c8f95}
+.kakao-compose span:nth-child(2){flex:1;padding:9px 11px;border:1px solid #e4e4e4;border-radius:18px;background:#fff;font-size:10px}
+.kakao-disclosure{padding:4px;text-align:center;background:#f7f7f7;color:#999;font-size:7px;letter-spacing:.7px}
+.kakao-device .message-actions{flex-basis:100%;justify-content:flex-end}
+@media(max-width:700px){.kakao-header{height:52px;flex-basis:52px;padding:0 9px}.kakao-thread{padding:8px}.kakao-compose{height:48px;flex-basis:48px;gap:9px;padding:0 9px}}
