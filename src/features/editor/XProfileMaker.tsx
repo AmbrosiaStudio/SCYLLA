@@ -1,5 +1,6 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import {invoke} from "@tauri-apps/api/core";
+import { MOBILE_POST_FRAME, MOBILE_PROFILE_FRAME } from "./platform-export";
 import {BadgeCheck,Download,Plus,Save,Trash2,Upload,X} from "lucide-react";
 type Post={id:string;text:string;date:string;replies:string;reposts:string;likes:string};
 type Profile={displayName:string;handle:string;bio:string;location:string;website:string;joined:string;followers:string;following:string;verified:boolean;avatar:string;banner:string;posts:Post[]};
@@ -10,7 +11,7 @@ function imageData(file:File):Promise<string>{if(!["image/png","image/jpeg","ima
 function loadImage(src:string):Promise<HTMLImageElement>{return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error("Image could not be loaded."));i.src=src;});}
 async function saveCanvas(canvas:HTMLCanvasElement,name:string){const blob=await new Promise<Blob>((ok,no)=>canvas.toBlob(v=>v?ok(v):no(Error("PNG encoding failed")),"image/png"));const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);}
 async function exportProfilePng(p:Profile){
- const scale=3,w=390,h=844,c=document.createElement("canvas");c.width=w*scale;c.height=h*scale;const x=c.getContext("2d");if(!x)throw Error("Canvas unavailable");x.scale(scale,scale);
+ const {scale,width:w,height:h}=MOBILE_PROFILE_FRAME,c=document.createElement("canvas");c.width=w*scale;c.height=h*scale;const x=c.getContext("2d");if(!x)throw Error("Canvas unavailable");x.scale(scale,scale);
  x.fillStyle="#000";x.fillRect(0,0,w,h);x.fillStyle="#e7e9ea";x.font="700 15px Arial";x.fillText(p.displayName||"Profile",54,28);x.fillStyle="#71767b";x.font="10px Arial";x.fillText("Posts",54,43);x.fillText("•••",354,30);
  if(p.banner){const i=await loadImage(p.banner),r=Math.max(w/i.width,145/i.height);x.save();x.beginPath();x.rect(0,58,w,145);x.clip();x.drawImage(i,(w-i.width*r)/2,58+(145-i.height*r)/2,i.width*r,i.height*r);x.restore();}else{x.fillStyle="#263b50";x.fillRect(0,58,w,145);}
  if(p.avatar){const i=await loadImage(p.avatar);x.save();x.beginPath();x.arc(62,205,43,0,Math.PI*2);x.clip();x.drawImage(i,19,162,86,86);x.restore();}else{x.fillStyle="#39404b";x.beginPath();x.arc(62,205,43,0,Math.PI*2);x.fill();x.fillStyle="#fff";x.font="700 25px Arial";x.textAlign="center";x.fillText(initials(p.displayName),62,214);x.textAlign="left";}
@@ -25,7 +26,7 @@ async function exportProfilePng(p:Profile){
  await saveCanvas(c,(p.handle||"fictional-profile")+"-profile.png");
 }
 async function exportPostPng(p:Profile,post:Post){
- const scale=3,w=390,h=390,c=document.createElement("canvas");c.width=w*scale;c.height=h*scale;const x=c.getContext("2d");if(!x)throw Error("Canvas unavailable");x.scale(scale,scale);x.fillStyle="#000";x.fillRect(0,0,w,h);
+ const {scale,width:w,height:h}=MOBILE_POST_FRAME,c=document.createElement("canvas");c.width=w*scale;c.height=h*scale;const x=c.getContext("2d");if(!x)throw Error("Canvas unavailable");x.scale(scale,scale);x.fillStyle="#000";x.fillRect(0,0,w,h);
  if(p.avatar){const i=await loadImage(p.avatar);x.save();x.beginPath();x.arc(37,39,21,0,Math.PI*2);x.clip();x.drawImage(i,16,18,42,42);x.restore();}else{x.fillStyle="#39404b";x.beginPath();x.arc(37,39,21,0,Math.PI*2);x.fill();x.fillStyle="#fff";x.font="700 13px Arial";x.textAlign="center";x.fillText(initials(p.displayName),37,44);x.textAlign="left";}
  x.fillStyle="#e7e9ea";x.font="700 14px Arial";x.fillText(p.displayName||"Character",68,34);x.fillStyle="#71767b";x.font="11px Arial";x.fillText("@"+(p.handle||"fictional")+" · "+post.date,68,51);
  x.fillStyle="#e7e9ea";x.font="15px Arial";const words=post.text.split(/\s+/);let line="",y=91;for(const word of words){const next=line?line+" "+word:word;if(x.measureText(next).width>350&&line){x.fillText(line,16,y);y+=23;line=word;}else line=next;}if(line)x.fillText(line,16,y);

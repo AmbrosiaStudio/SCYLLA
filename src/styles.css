@@ -529,3 +529,13 @@
  .editor-layout{grid-template-rows:auto minmax(0,1fr)}
  .character-list-empty{white-space:nowrap}
 }
+
+/* Unified device frame: one mobile viewport geometry for every chat renderer. */
+.platform-os-preview{box-sizing:border-box;width:min(390px,calc((100dvh - 240px)*.462),calc(100vw - 32px));height:auto;aspect-ratio:390/844;min-height:0;max-height:calc(100dvh - 240px);flex:0 1 auto;border-radius:30px}
+.platform-os-preview[data-os="android"]{border-radius:24px}
+.platform-system-status{flex:0 0 27px;height:27px}
+.platform-system-navigation{flex:0 0 22px;height:22px}
+.platform-os-app{flex:1;min-height:0;overflow:hidden}
+.platform-os-app>.imessage-device,.platform-os-app>.x-device,.platform-os-app>.wa-device,.platform-os-app>.tg-device,.platform-os-app>.ig-device,.platform-os-app>.ms-device,.platform-os-app>.snap-device,.platform-os-app>.kakao-device,.platform-os-app>.td-device,.platform-os-app>.story-device,.platform-os-app>.notification-device{width:100%;height:100%;min-height:0;max-height:100%;border-radius:0}
+@media(max-width:700px){.platform-os-preview{width:min(calc(100vw - 24px),calc((100dvh - 180px)*.462));height:auto;aspect-ratio:390/844;min-height:0;max-height:calc(100dvh - 180px);border-radius:24px}.platform-os-app{min-height:0}}
+@media(max-height:600px){.platform-os-preview{width:min(calc(100vw - 24px),calc((100dvh - 110px)*.462));max-height:calc(100dvh - 110px)}}

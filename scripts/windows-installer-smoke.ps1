@@ -66,7 +66,12 @@ $app = Find-ScyllaExecutable
 Test-InstalledApp -Executable $app
 
 $db = Join-Path $env:APPDATA "studio.ambrosia.scylla/scylla.sqlite3"
-if (-not (Test-Path $db)) { throw "The app did not create its local SQLite database on first launch: $db" }
+for ($attempt = 0; $attempt -lt 20 -and -not (Test-Path $db); $attempt++) { Start-Sleep -Seconds 1 }
+if (-not (Test-Path $db)) {
+    $discovered = Get-ChildItem -Path $env:APPDATA -Filter "scylla.sqlite3" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($discovered) { $db = $discovered.FullName }
+}
+if (-not (Test-Path $db)) { throw "The app did not create its local SQLite database on first launch under $env:APPDATA. Check app setup and application identifier." }
 
 $msiUninstall = Start-Process -FilePath "msiexec.exe" -ArgumentList ('/x "{0}" /qn /norestart' -f $msi.FullName) -Wait -PassThru
 if ($msiUninstall.ExitCode -notin @(0, 3010)) { throw "MSI uninstall failed with exit code $($msiUninstall.ExitCode)." }

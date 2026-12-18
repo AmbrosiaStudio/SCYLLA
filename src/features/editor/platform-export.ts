@@ -1,3 +1,6 @@
+export const MOBILE_PROFILE_FRAME = { width: 390, height: 844, scale: 3 } as const;
+export const MOBILE_POST_FRAME = { width: 390, height: 390, scale: 3 } as const;
+
 import type { RenderMessage } from "./PlatformRenderer";
 
 export type PlatformExportOptions = {
