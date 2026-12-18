@@ -4,7 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import {
   ArrowLeft, ChevronDown, ImagePlus, MoreHorizontal, Paperclip, Send,
   Smile, Plus, X, MessageSquare, Undo2, Redo2, Download, Camera,
-  Smartphone, MessageSquareText, UserRound, Pencil, Trash2, Check, XCircle,
+  Smartphone, MessageSquareText, UserRound, Pencil, Trash2, Check, XCircle, Twitter,
 } from "lucide-react";
 import PlatformRenderer from "./PlatformRenderer";
 import { downloadBlob, renderConversationImage } from "./export";
@@ -18,7 +18,7 @@ type MessageMedia = { id: string; url: string; mimeType: string; fileName: strin
 type PendingFile = { file: File; kind: "attachment" | "sticker" };
 type HistoryStatus = { canUndo: boolean; canRedo: boolean; cursor: number; latestSequence: number };
 type MessageRevision = { id: string; messageId: string; body: string; author: string; direction: string; operation: string; createdAt: string };
-type Props = { project: Project; onBack: () => void };
+type Props = { project: Project; onBack: () => void; onNavigate?: (view: "messages" | "profile" | "universe") => void };
 const platforms = [
   { value: "imessage", label: "iMessage · iOS" },
   { value: "x_ios", label: "X · iOS" }, { value: "x_android", label: "X · Android" },
@@ -41,7 +41,7 @@ function platformSelectValue(value: string) {
   return platforms.some((item) => item.value === legacyIOS) ? legacyIOS : value;
 }
 
-export default function Editor({ project, onBack }: Props) {
+export default function Editor({ project, onBack, onNavigate }: Props) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeConversation, setActiveConversation] = useState<Conversation | null>(null);
   const [characters, setCharacters] = useState<Character[]>([]);
@@ -74,6 +74,7 @@ export default function Editor({ project, onBack }: Props) {
   const [revisions, setRevisions] = useState<MessageRevision[]>([]);
   const [renamingConversation, setRenamingConversation] = useState(false);
   const [renameDraft, setRenameDraft] = useState("");
+  const [projectMenuOpen, setProjectMenuOpen] = useState(false);
 
   function commitMessages(update: (current: Message[]) => Message[]) {
     setMessages(update);
@@ -381,7 +382,7 @@ export default function Editor({ project, onBack }: Props) {
       <header className="editor-topbar">
         <button className="editor-back" onClick={onBack}><ArrowLeft size={17}/> Projects</button>
         <div className="editor-project-title"><strong>{project.name}</strong><span>{notice}</span></div>
-        <div className="editor-top-actions"><span className="fiction-pill">FICTIONAL PROJECT</span><button className="icon-button" aria-label="More project options"><MoreHorizontal size={18}/></button></div>
+        <div className="editor-top-actions"><span className="fiction-pill">FICTIONAL PROJECT</span><div className="editor-project-menu-wrap"><button className="icon-button" aria-label="More project options" aria-expanded={projectMenuOpen} onClick={() => setProjectMenuOpen((value) => !value)}><MoreHorizontal size={18}/></button>{projectMenuOpen && <div className="editor-project-menu"><button onClick={() => { setProjectMenuOpen(false); onNavigate?.("universe"); }}><UserRound size={14}/> Character Universe</button><button onClick={() => { setProjectMenuOpen(false); onNavigate?.("profile"); }}><Twitter size={14}/> X Profile Maker</button><button onClick={() => { setProjectMenuOpen(false); onBack(); }}><ArrowLeft size={14}/> Project library</button></div>}</div></div>
       </header>
       <div className="editor-layout">
         <aside className="editor-left-panel">
@@ -396,7 +397,7 @@ export default function Editor({ project, onBack }: Props) {
             <div><button type="button" className="button-secondary" onClick={() => setShowConversationForm(false)}>Cancel</button><button className="button-primary" disabled={!conversationTitle.trim() || saving}>Create</button></div>
           </form>}
           <div className="workspace-list-heading character-heading"><span>CHARACTERS · {characters.length}</span><button className="icon-button tiny" aria-label="Add character" onClick={() => setShowCharacterForm((v) => !v)}><Plus size={15}/></button></div>
-          <div className="character-list">{characters.map((person) => <div className="character-list-item" key={person.id}><span className="character-avatar">{person.displayName.slice(0, 1).toUpperCase()}</span><span><strong>{person.displayName}</strong><small>{person.handle ? "@" + person.handle : "Character"}</small></span></div>)}</div>
+          <div className="character-list" aria-label="Project characters">{characters.map((person) => <button type="button" className={author === person.displayName ? "character-list-item active" : "character-list-item"} key={person.id} onClick={() => { setAuthor(person.displayName); setDirection("incoming"); }} title={"Use " + person.displayName + " as the message speaker"}><span className="character-avatar">{person.displayName.slice(0, 1).toUpperCase()}</span><span><strong>{person.displayName}</strong><small>{person.handle ? "@" + person.handle : "Character"}</small></span></button>)}{characters.length === 0 && <span className="character-list-empty">No characters yet — use + to add one.</span>}</div>
           {showCharacterForm && <form className="inline-create-form" onSubmit={createCharacter}>
             <label><span className="form-field-title"><UserRound size={13}/> Display name</span><input autoFocus maxLength={80} value={characterName} onChange={(e) => setCharacterName(e.target.value)} placeholder="Character name"/></label>
             <label><span className="form-field-title"><MessageSquare size={13}/> Username</span><input maxLength={64} value={characterHandle} onChange={(e) => setCharacterHandle(e.target.value)} placeholder="@username"/></label>

@@ -494,3 +494,38 @@
 .kakao-disclosure{padding:4px;text-align:center;background:#f7f7f7;color:#999;font-size:7px;letter-spacing:.7px}
 .kakao-device .message-actions{flex-basis:100%;justify-content:flex-end}
 @media(max-width:700px){.kakao-header{height:52px;flex-basis:52px;padding:0 9px}.kakao-thread{padding:8px}.kakao-compose{height:48px;flex-basis:48px;gap:9px;padding:0 9px}}
+
+/* Project organization and navigation menus */
+.project-card-shell{position:relative;min-width:0}
+.project-card-open{display:block;width:100%;padding:0;text-align:left;color:inherit;font:inherit;background:transparent;border:0;cursor:pointer}
+.project-card-open:focus-visible{outline:2px solid #b5a0ff;outline-offset:3px;border-radius:12px}
+.project-card-menu{position:absolute;right:10px;top:10px;z-index:5}
+.project-menu-popover,.editor-project-menu{position:absolute;right:0;top:38px;z-index:20;min-width:170px;padding:6px;border:1px solid #3b3e49;border-radius:11px;background:#1b1d24;box-shadow:0 16px 42px #0009;display:grid;gap:3px}
+.project-menu-popover button,.editor-project-menu button{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border:0;border-radius:7px;background:transparent;color:#e5e6eb;text-align:left;font-size:11px}
+.project-menu-popover button:hover,.editor-project-menu button:hover{background:#ffffff10}
+.editor-project-menu-wrap{position:relative}.editor-project-menu{top:42px}
+.category-filter{min-width:130px}
+.settings-modal{max-width:480px}
+.settings-toggle{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 0;border-top:1px solid #30333b;border-bottom:1px solid #30333b}
+.settings-toggle span{display:grid;gap:5px}.settings-toggle strong{font-size:12px}.settings-toggle small,.settings-info small{font-size:10px;color:#9297a2}
+.settings-toggle input{accent-color:#b5a0ff;width:17px;height:17px}
+.settings-info{display:grid;gap:5px;padding:13px 0;border-bottom:1px solid #30333b}
+.settings-info span{font-size:9px;color:#9297a2;text-transform:uppercase;letter-spacing:.8px}.settings-info strong{font-size:11px}
+.compact-projects .project-card-body{padding:13px}.compact-projects .project-preview{height:150px}
+.character-list-item{width:100%;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;border-radius:7px}
+.character-list-item:hover,.character-list-item.active{background:#ffffff0b}
+.character-list-empty{padding:8px;color:#858a96;font-size:9px}
+@media(min-width:701px) and (max-width:760px){.editor-layout{grid-template-columns:175px minmax(0,1fr)}.editor-left-panel{display:flex}}
+@media(max-width:700px){
+ .editor-left-panel{display:flex;flex-direction:column;align-items:stretch;gap:4px;overflow:hidden;padding:7px 8px;max-height:150px}
+ .editor-left-panel .panel-heading,.editor-left-panel .workspace-list-heading.character-heading{display:flex;flex:0 0 auto}
+ .editor-left-panel .workspace-list-heading:not(.character-heading),.editor-left-panel .panel-bottom-note{display:none}
+ .editor-left-panel .conversation-list-item{width:auto;flex:0 0 auto;padding:6px 8px}
+ .editor-left-panel .character-list{display:flex;gap:5px;max-height:48px;overflow-x:auto;overflow-y:hidden;flex:0 0 auto}
+ .editor-left-panel .character-list-item{width:auto;flex:0 0 auto;min-width:100px;padding:5px 7px}
+ .editor-left-panel .character-list-item>span:last-child{max-width:85px}
+ .editor-left-panel .inline-create-form{display:grid;max-height:125px;overflow:auto}
+ .editor-left-panel .editor-add-item{flex:0 0 auto;height:28px}
+ .editor-layout{grid-template-rows:auto minmax(0,1fr)}
+ .character-list-empty{white-space:nowrap}
+}
