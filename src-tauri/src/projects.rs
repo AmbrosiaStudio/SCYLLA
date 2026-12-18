@@ -10,6 +10,8 @@ pub struct Project {
     pub id: String,
     pub name: String,
     pub platform: String,
+    pub category: String,
+    pub archived: bool,
     pub created_at: String,
     pub updated_at: String,
 }
@@ -33,6 +35,8 @@ pub fn initialize(connection: &Connection) -> Result<(), rusqlite::Error> {
            id TEXT PRIMARY KEY NOT NULL,
            name TEXT NOT NULL,
            platform TEXT NOT NULL DEFAULT 'unconfigured',
+           category TEXT NOT NULL DEFAULT 'Uncategorized',
+           archived INTEGER NOT NULL DEFAULT 0 CHECK(archived IN (0, 1)),
            created_at TEXT NOT NULL,
            updated_at TEXT NOT NULL
          );
@@ -46,21 +50,37 @@ pub fn initialize(connection: &Connection) -> Result<(), rusqlite::Error> {
          );
          CREATE INDEX IF NOT EXISTS idx_messages_project_created
            ON messages(project_id, created_at);"
-    )
+    )?;
+    // Additive migrations preserve existing project rows and their content.
+    let columns = {
+        let mut statement = connection.prepare("PRAGMA table_info(projects)")?;
+        let rows = statement.query_map([], |row| row.get::<_, String>(1))?;
+        rows.collect::<Result<Vec<_>, _>>()?
+    };
+    if !columns.iter().any(|name| name == "category") {
+        connection.execute("ALTER TABLE projects ADD COLUMN category TEXT NOT NULL DEFAULT 'Uncategorized'", [])?;
+    }
+    if !columns.iter().any(|name| name == "archived") {
+        connection.execute("ALTER TABLE projects ADD COLUMN archived INTEGER NOT NULL DEFAULT 0", [])?;
+    }
+    connection.execute("CREATE INDEX IF NOT EXISTS idx_projects_archive_category ON projects(archived, category COLLATE NOCASE, updated_at DESC)", [])?;
+    Ok(())
 }
 
 #[tauri::command]
 pub fn list_projects(state: tauri::State<'_, AppState>) -> Result<Vec<Project>, String> {
     let connection = state.database.lock().map_err(|_| "Database lock poisoned".to_string())?;
     let mut statement = connection
-        .prepare("SELECT id, name, platform, created_at, updated_at FROM projects ORDER BY updated_at DESC")
+        .prepare("SELECT id, name, platform, category, archived, created_at, updated_at FROM projects ORDER BY archived ASC, updated_at DESC")
         .map_err(|error| error.to_string())?;
     let rows = statement.query_map([], |row| Ok(Project {
         id: row.get(0)?,
         name: row.get(1)?,
         platform: row.get(2)?,
-        created_at: row.get(3)?,
-        updated_at: row.get(4)?,
+        category: row.get(3)?,
+        archived: row.get::<_, i64>(4)? != 0,
+        created_at: row.get(5)?,
+        updated_at: row.get(6)?,
     })).map_err(|error| error.to_string())?;
     rows.collect::<Result<Vec<_>, _>>().map_err(|error| error.to_string())
 }
@@ -76,15 +96,61 @@ pub fn create_project(state: tauri::State<'_, AppState>, name: String) -> Result
         id: Uuid::new_v4().to_string(),
         name: normalized.to_string(),
         platform: "unconfigured".into(),
+        category: "Uncategorized".into(),
+        archived: false,
         created_at: now.clone(),
         updated_at: now,
     };
     let connection = state.database.lock().map_err(|_| "Database lock poisoned".to_string())?;
     connection.execute(
-        "INSERT INTO projects (id, name, platform, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?5)",
-        params![project.id, project.name, project.platform, project.created_at, project.updated_at],
+        "INSERT INTO projects (id, name, platform, category, archived, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+        params![project.id, project.name, project.platform, project.category, project.archived as i64, project.created_at, project.updated_at],
     ).map_err(|error| error.to_string())?;
     Ok(project)
+}
+
+#[tauri::command]
+pub fn update_project_metadata(
+    state: tauri::State<'_, AppState>,
+    project_id: String,
+    name: String,
+    category: String,
+    archived: bool,
+) -> Result<Project, String> {
+    let name = name.trim();
+    let category = category.trim();
+    if name.is_empty() || name.chars().count() > 120 {
+        return Err("Project name must contain between 1 and 120 characters.".into());
+    }
+    if category.is_empty() || category.chars().count() > 60 {
+        return Err("Category must contain between 1 and 60 characters.".into());
+    }
+    let now = chrono::Utc::now().to_rfc3339();
+    let connection = state.database.lock().map_err(|_| "Database lock poisoned".to_string())?;
+    let changed = connection.execute(
+        "UPDATE projects SET name = ?1, category = ?2, archived = ?3, updated_at = ?4 WHERE id = ?5",
+        params![name, category, archived as i64, now, project_id],
+    ).map_err(|error| error.to_string())?;
+    if changed == 0 { return Err("Project does not exist.".into()); }
+    connection.query_row(
+        "SELECT id, name, platform, category, archived, created_at, updated_at FROM projects WHERE id = ?1",
+        [&project_id],
+        |row| Ok(Project {
+            id: row.get(0)?, name: row.get(1)?, platform: row.get(2)?,
+            category: row.get(3)?, archived: row.get::<_, i64>(4)? != 0,
+            created_at: row.get(5)?, updated_at: row.get(6)?,
+        }),
+    ).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn list_project_categories(state: tauri::State<'_, AppState>) -> Result<Vec<String>, String> {
+    let connection = state.database.lock().map_err(|_| "Database lock poisoned".to_string())?;
+    let mut statement = connection.prepare(
+        "SELECT DISTINCT category FROM projects WHERE trim(category) <> '' ORDER BY category COLLATE NOCASE"
+    ).map_err(|error| error.to_string())?;
+    let rows = statement.query_map([], |row| row.get::<_, String>(0)).map_err(|error| error.to_string())?;
+    rows.collect::<Result<Vec<_>, _>>().map_err(|error| error.to_string())
 }
 
 #[tauri::command]
