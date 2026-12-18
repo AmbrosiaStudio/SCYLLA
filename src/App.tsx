@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import ProjectStudio from "./features/editor/ProjectStudio";
 
-type Project = { id: string; name: string; platform: string; createdAt: string; updatedAt: string };
+type Project = { id: string; name: string; platform: string; category: string; archived: boolean; createdAt: string; updatedAt: string };
 
 function App() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -20,6 +20,12 @@ function App() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice] = useState("Local workspace");
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [projectMenuId, setProjectMenuId] = useState<string | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState("All categories");
+  const [categoryDraft, setCategoryDraft] = useState("Uncategorized");
+  const [editingProject, setEditingProject] = useState<Project | null>(null);
+  const [compactMode, setCompactMode] = useState(() => localStorage.getItem("scylla.compact") === "true");
 
   async function loadProjects() {
     if (!isTauri()) {
@@ -40,10 +46,13 @@ function App() {
 
   useEffect(() => { void loadProjects(); }, []);
 
-  const filtered = useMemo(() => projects.filter((p) =>
-    p.name.toLowerCase().includes(query.toLowerCase()) ||
-    p.platform.toLowerCase().includes(query.toLowerCase())
-  ), [projects, query]);
+  const categories = useMemo(() => Array.from(new Set(projects.map((p) => p.category || "Uncategorized"))).sort((a,b) => a.localeCompare(b)), [projects]);
+  const filtered = useMemo(() => projects.filter((p) => {
+    const archiveMatch = activeNav === "Archive" ? p.archived : !p.archived;
+    const categoryMatch = categoryFilter === "All categories" || p.category === categoryFilter;
+    const queryMatch = p.name.toLowerCase().includes(query.toLowerCase()) || p.platform.toLowerCase().includes(query.toLowerCase()) || p.category.toLowerCase().includes(query.toLowerCase());
+    return archiveMatch && categoryMatch && queryMatch;
+  }), [projects, query, activeNav, categoryFilter]);
 
   async function createProject() {
     const name = projectName.trim();
@@ -63,12 +72,20 @@ function App() {
     }
   }
 
+  async function saveProjectMetadata(project: Project, archived = project.archived) {
+    try {
+      const updated = await invoke<Project>("update_project_metadata", { projectId: project.id, name: project.name, category: categoryDraft.trim() || "Uncategorized", archived });
+      setProjects((items) => items.map((item) => item.id === updated.id ? updated : item));
+      setEditingProject(null); setProjectMenuId(null); setError("");
+    } catch (cause) { setError(String(cause)); }
+  }
+
   if (activeProject) {
     return <ProjectStudio project={activeProject} onBack={() => { setActiveProject(null); void loadProjects(); }} />;
   }
 
   return (
-    <div className="app-shell">
+    <div className={compactMode ? "app-shell compact-projects" : "app-shell"}>
       <aside className="sidebar">
         <div className="brand-lockup">
           <div className="brand-mark">S</div>
@@ -85,7 +102,7 @@ function App() {
         </nav>
         <div className="sidebar-bottom">
           <div className="storage-card"><div className="storage-heading"><span>LOCAL STORAGE</span><span>ON THIS DEVICE</span></div><div className="storage-track"><span/></div><small>Your stories stay on this device.</small></div>
-          <button className="nav-item"><Settings2 size={17}/>Settings</button>
+          <button className="nav-item" onClick={() => setSettingsOpen(true)}><Settings2 size={17}/>Settings</button>
           <button className="nav-item"><CircleHelp size={17}/>Help & feedback</button>
           <div className="profile-row"><div className="profile-avatar">A</div><div><strong>Local workspace</strong><small>No account required</small></div><MoreHorizontal size={18}/></div>
         </div>
@@ -93,7 +110,7 @@ function App() {
       <main className="main-area">
         <header className="topbar">
           <div className="breadcrumbs"><span>Workspace</span><span className="crumb-separator">/</span><strong>{activeNav}</strong></div>
-          <div className="topbar-actions"><div className="local-indicator"><span/>Saved on this device</div><button className="icon-button" aria-label="Notifications"><Bell size={17}/></button><button className="help-button"><CircleHelp size={16}/> Help</button></div>
+          <div className="topbar-actions"><div className="local-indicator"><span/>Saved on this device</div><button className="icon-button" aria-label="Settings" onClick={() => setSettingsOpen(true)}><Settings2 size={17}/></button><button className="help-button" onClick={() => setSettingsOpen(true)}><CircleHelp size={16}/> Help</button></div>
         </header>
         <section className="content">
           <div className="welcome-row"><div><div className="eyebrow">YOUR CREATIVE SPACE</div><h1>Stories, in every format.</h1><p className="page-description">Build conversations, social posts, and entire fictional worlds — all in one place.</p></div><button className="button-primary" onClick={() => setShowCreate(true)}><Plus size={17}/> New project</button></div>
