@@ -40,6 +40,8 @@ pub fn run() {
             app_health,
             projects::list_projects,
             projects::create_project,
+            projects::update_project_metadata,
+            projects::list_project_categories,
             profiles::get_x_profile,
             profiles::save_x_profile,
             projects::list_messages,
