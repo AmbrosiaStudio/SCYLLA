@@ -20,7 +20,7 @@ async function exportProfilePng(p:Profile){
  x.fillStyle="#71767b";x.font="12px Arial";x.fillText("@"+(p.handle||"username"),16,296);
  x.fillStyle="#e7e9ea";x.font="12px Arial";let lines=p.bio.split(/\s+/),line="",y=322;for(const word of lines){const next=line?line+" "+word:word;if(x.measureText(next).width>356&&line){x.fillText(line,16,y);y+=18;line=word;}else line=next;}if(line)x.fillText(line,16,y);
  x.fillStyle="#71767b";x.font="10px Arial";x.fillText([p.location,p.website,"Joined "+p.joined].filter(Boolean).join(" · ").slice(0,58),16,y+25);
- x.fillStyle="#e7e9ea";x.font="700 12px Arial";x.fillText(p.following+" Following",16,y+51);x.fillText(p.followers+" Followers",116,y+51);
+ x.fillStyle="#e7e9ea";x.font="700 12px Arial";x.fillText(p.following+" Following",16,y+51);x.fillText(p.followers+" Followers",116,y+51);if(p.private){x.fillStyle="#71767b";x.font="700 13px Arial";x.fillText("🔒 This account is private",16,y+98);x.font="11px Arial";x.fillText("Posts are only visible to approved followers.",16,y+119);}
  x.strokeStyle="#2f3338";x.beginPath();x.moveTo(0,y+72);x.lineTo(w,y+72);x.stroke();x.fillStyle="#71767b";x.font="700 11px Arial";x.fillText("Posts",16,y+94);
  x.fillStyle="#71767b";x.font="9px Arial";x.textAlign="center";x.fillText("SCYLLA · FICTIONAL PROFILE MOCKUP",195,825);x.textAlign="left";
  await saveCanvas(c,(p.handle||"fictional-profile")+"-profile.png");

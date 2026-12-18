@@ -230,6 +230,29 @@ mod tests {
     }
 
     #[test]
+    fn migrates_existing_projects_without_losing_rows() {
+        let connection = Connection::open_in_memory().expect("in-memory database");
+        connection.execute_batch(
+            "CREATE TABLE projects (
+               id TEXT PRIMARY KEY NOT NULL,
+               name TEXT NOT NULL,
+               platform TEXT NOT NULL DEFAULT 'unconfigured',
+               created_at TEXT NOT NULL,
+               updated_at TEXT NOT NULL
+             );
+             INSERT INTO projects (id, name, platform, created_at, updated_at)
+             VALUES ('legacy-1', 'Legacy fiction', 'x', '2026-01-01', '2026-01-02');"
+        ).expect("legacy project schema");
+        initialize(&connection).expect("additive project migration");
+        let project: (String, i64) = connection.query_row(
+            "SELECT category, archived FROM projects WHERE id = 'legacy-1'",
+            [], |row| Ok((row.get(0)?, row.get(1)?))
+        ).expect("preserved legacy project");
+        assert_eq!(project, ("Uncategorized".to_string(), 0));
+        initialize(&connection).expect("migration is idempotent");
+    }
+
+    #[test]
     fn project_names_are_trimmed_and_validated() {
         assert_eq!("  A story  ".trim(), "A story");
         assert!("".trim().is_empty());
